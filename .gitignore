@@ -1,0 +1,34 @@
+# R and RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Rapp.history
+*.Rproj.user
+
+# Quarto (the rendered site in docs/ IS committed, for GitHub Pages)
+/.quarto/
+/*_files/
+*.knit.md
+/index.html
+/*.html
+/*.pdf
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dynare / Octave output (only the small comparison CSVs in dynare/output/ are kept)
+dynare/+rbc_*/
+dynare/rbc_*/
+dynare/*.log
+dynare/*_results.mat
+dynare/*.jnl
+
+# Secrets
+.env
+
+# System files
+desktop.ini
+Thumbs.db
+.DS_Store
+
+**/*.quarto_ipynb

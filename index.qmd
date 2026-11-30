@@ -1,0 +1,366 @@
+---
+title: "A real business cycle model, solved by hand in R"
+subtitle: "Log-linearization, the method of undetermined coefficients, impulse responses and second moments, in base R"
+author: "Miguel Arias Rodas"
+date: today
+date-format: long
+---
+
+```{r setup}
+#| include: false
+source(file.path("R", "rbc.R"))
+knitr::opts_chunk$set(comment = "")
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+```
+
+::: {.callout-note appearance="simple"}
+## What this is
+
+An exercise from my graduate coursework in Economics. It takes the textbook real business cycle (RBC) model,
+log-linearizes it by hand, and solves it with the **method of undetermined coefficients**: guess that today's
+choices are linear in the state, substitute, and match coefficients. Everything runs in **base R, with no
+packages**. A second, independent method (Blanchard and Kahn, 1980) gives the same answer to 15 digits, and the
+page [R vs MATLAB/Dynare](r-vs-dynare.qmd) shows how each step maps to the usual Dynare workflow.
+
+Open the code under any result with **Show the R code**. All the functions are in
+[`R/rbc.R`](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/R/rbc.R).
+:::
+
+# The model
+
+A representative household chooses consumption $C_t$, hours $N_t$ and saving to maximize
+$$
+E_0\sum_{t=0}^{\infty}\beta^t\left\{\frac{C_t^{1-\sigma}}{1-\sigma}-\frac{N_t^{1+\varphi}}{1+\varphi}\right\}.
+$$
+A firm produces with capital installed last period, $Y_t = A_tK_{t-1}^{\alpha}N_t^{1-\alpha}$, and capital accumulates as
+$K_t = I_t + (1-\delta)K_{t-1}$. Technology follows $A_t = A_{t-1}^{\rho}e^{\varepsilon_t}$, that is
+$\log A_t = \rho\log A_{t-1}+\varepsilon_t$ with $\varepsilon_t \sim \text{i.i.d. } N(0,\sigma_\varepsilon^2)$.
+
+The competitive equilibrium is a path of $(Y_t, C_t, K_t, N_t, A_t, I_t)$ that solves six equations:
+
+$$
+\begin{aligned}
+(1-\alpha)A_tK_{t-1}^{\alpha}N_t^{-\alpha} &= C_t^{\sigma}N_t^{\varphi} &&\text{① labour market}\\
+E_t\{\alpha A_{t+1}K_t^{\alpha-1}N_{t+1}^{1-\alpha}\}+1-\delta &= \tfrac{1}{\beta}E_t\{(C_{t+1}/C_t)^{\sigma}\} &&\text{② Euler equation}\\
+Y_t &= C_t + K_t-(1-\delta)K_{t-1} &&\text{③ goods market}\\
+Y_t &= A_tK_{t-1}^{\alpha}N_t^{1-\alpha} &&\text{④ production}\\
+A_t &= A_{t-1}^{\rho}e^{\varepsilon_t} &&\text{⑤ technology}\\
+I_t &= K_t-(1-\delta)K_{t-1} &&\text{⑥ investment}
+\end{aligned}
+$$
+
+The left side of ① is the marginal product of labour (the wage the firm pays). The right side is the household's
+marginal rate of substitution between leisure and consumption. ② says that one unit saved as capital (marginal
+product plus undepreciated capital) must be worth as much as the consumption given up. With no distortions, the
+same equations come out of the social planner's problem.
+
+# Log-linearization
+
+## The idea
+
+Write each variable as its steady state times a percentage gap. With $x_t \equiv \log(X_t/X_*)$,
+$$
+X_t = X_*\frac{X_t}{X_*} = X_*\,e^{\log(X_t/X_*)} = X_*\,e^{x_t}.
+$$
+$x_t$ is (approximately) the **percent deviation** of $X_t$ from its steady state: $x_t = \log\big(1+\tfrac{X_t-X_*}{X_*}\big)\approx \tfrac{X_t-X_*}{X_*}$.
+
+A first-order Taylor expansion around $x_t = 0$ gives $e^{x_t}\approx e^0 + e^0(x_t-0) = 1+x_t$. Everything else
+follows from a few patterns:
+
+| Expression | First-order approximation |
+|---|---|
+| $X_t = X_*e^{x_t}$ | $X_*(1+x_t)$ |
+| $X_t^{a}=X_*^{a}e^{a x_t}$ | $X_*^{a}(1+a x_t)$ |
+| $X_tY_t$ | $X_*Y_*(1+x_t+y_t)$ |
+| $X_t + Y_t$ | $X_*(1+x_t)+Y_*(1+y_t)$ |
+
+Products of two small deviations, such as $x_ty_t$, are of second order and are dropped.
+
+## Equation by equation
+
+**⑤ Technology.** Take logs: $\log A_t=\rho\log A_{t-1}+\varepsilon_t$. In the steady state $\log A_*=\rho\log A_*$, so
+$A_*=1$. Subtract the two:
+$$
+a_t = \rho a_{t-1}+\varepsilon_t .
+$$
+
+**④ Production.** $Y_*(1+y_t) = A_*(1+a_t)\,K_*^{\alpha}(1+\alpha k_{t-1})\,N_*^{1-\alpha}(1+(1-\alpha)n_t)$. The steady
+state $Y_*=A_*K_*^{\alpha}N_*^{1-\alpha}$ cancels; multiply out and drop the products of deviations:
+$$
+y_t = a_t+\alpha k_{t-1}+(1-\alpha)n_t .
+$$
+
+**① Labour market.** The same steps on both sides:
+$$
+a_t+\alpha k_{t-1}-\alpha n_t = \sigma c_t+\varphi n_t .
+$$
+
+**③ Goods market.** $C_*(1+c_t)=Y_*(1+y_t)-K_*(1+k_t)+(1-\delta)K_*(1+k_{t-1})$. The steady state
+$C_*=Y_*-\delta K_*$ cancels the constants; divide by $C_*$:
+$$
+c_t = \frac{Y_*}{C_*}y_t-\frac{K_*}{C_*}k_t+(1-\delta)\frac{K_*}{C_*}k_{t-1}.
+$$
+
+**② Euler equation.** The left side is the gross return on capital, $\alpha\frac{Y_{t+1}}{K_t}+1-\delta$. In the
+steady state it equals $1/\beta$, so its capital-income part is $\alpha\frac{Y_*}{K_*}=\frac1\beta-(1-\delta)$. A
+1% rise in $Y_{t+1}/K_t$ raises the gross return by $\alpha\frac{Y_*}{K_*}$ percentage points, which is a share
+$\psi=\frac{\alpha Y_*/K_*}{1/\beta}=1-\beta(1-\delta)$ of the return itself. The right side moves by
+$\sigma(c_{t+1}-c_t)$. Using ④ one period ahead for $y_{t+1}-k_t$:
+$$
+0 = E_t\big\{\sigma(c_t-c_{t+1})+\psi\,[\,a_{t+1}-(1-\alpha)k_t+(1-\alpha)n_{t+1}\,]\big\},\qquad \psi = 1-\beta(1-\delta).
+$$
+With quarterly depreciation, $\psi$ is small (about 0.04): only the marginal product part of the return moves, not
+the undepreciated capital. A common shortcut drops $\psi$ (sets it to 1); the [appendix](#appendix-what-the-factor-psi-does) shows why that matters.
+
+**⑥ Investment.** $K_*k_t = I_*i_t+(1-\delta)K_*k_{t-1}$ with $I_*=\delta K_*$:
+$$
+i_t = \tfrac{1}{\delta}\big[k_t-(1-\delta)k_{t-1}\big].
+$$
+
+# Calibration and steady state
+
+Parameters are chosen in three steps: values from other studies ($\sigma, \beta, \delta, \varphi, \alpha$); values that
+match long-run averages in the data (the steady-state ratios below); and the technology process ($\rho$, $\sigma_\varepsilon^2$),
+chosen to match second moments. The model is quarterly. Two calibrations are kept: **A** is the baseline, **B**
+changes the labour-supply curvature and the shock variance.
+
+```{r calibration}
+pA <- rbc_params("A"); pB <- rbc_params("B")
+show <- c("sigma", "alpha", "beta", "delta", "varphi", "rho", "var_eps")
+cal <- data.frame(Parameter = c("$\\sigma$ (inverse elasticity of substitution)", "$\\alpha$ (capital share)",
+                                "$\\beta$ (discount factor)", "$\\delta$ (depreciation, quarterly)",
+                                "$\\varphi$ (inverse Frisch elasticity)", "$\\rho$ (persistence of technology)",
+                                "$\\sigma_\\varepsilon^2$ (variance of the shock)"),
+                  A = unlist(pA[show]), B = unlist(pB[show]), row.names = NULL)
+knitr::kable(cal, caption = "Calibration")
+```
+
+The steady state follows from ② and ③ with $A_*=1$:
+$$
+\frac{K_*}{N_*}=\left(\frac{\alpha}{1/\beta-(1-\delta)}\right)^{\frac{1}{1-\alpha}},\qquad
+\frac{Y_*}{K_*}=\left(\frac{K_*}{N_*}\right)^{\alpha-1},\qquad
+\frac{C_*}{K_*}=\frac{Y_*}{K_*}-\delta .
+$$
+
+```{r steady-state}
+ssA <- rbc_steady_state(pA)
+ss_tab <- data.frame(Ratio = c("$K_*/N_*$", "$Y_*/K_*$ (quarterly)", "$C_*/Y_*$", "$I_*/Y_*$", "$\\psi = 1-\\beta(1-\\delta)$"),
+                     Value = c(ssA$KN, ssA$YK, ssA$CY, ssA$IY, ssA$psi))
+knitr::kable(ss_tab, digits = 4, caption = "Steady-state ratios (they do not depend on $\\sigma$ or $\\varphi$)")
+```
+
+Consumption is `r round(100 * ssA$CY)`% of output and investment `r round(100 * ssA$IY)`%. The capital stock is
+`r fmt(1 / ssA$YK / 4, 1)` years of output.
+
+# Solving the model by undetermined coefficients
+
+## Warm-up: one equation
+
+Take $y_t=\lambda x_t+\beta E_t\{y_{t+1}\}$ with an exogenous $x_t=\rho x_{t-1}+\varepsilon_t$. Guess that $y_t$ is
+linear in what is known today, $y_t=\Gamma_0x_t+\Gamma_1\varepsilon_t$. Then $E_t\{y_{t+1}\}=\Gamma_0\rho x_t$, and
+substituting the guess:
+$$
+\Gamma_0x_t+\Gamma_1\varepsilon_t=\lambda x_t+\beta\Gamma_0\rho x_t .
+$$
+This must hold for **every** $x_t$ and $\varepsilon_t$, so the coefficients on each side must match:
+$\Gamma_1=0$ and $\Gamma_0=\lambda+\beta\rho\Gamma_0$, that is $\Gamma_0=\frac{\lambda}{1-\beta\rho}$. The RBC model
+works the same way, with a few more equations.
+
+## Step 1: the state and the guess
+
+At the start of period $t$, two things are given: the capital installed last period, $k_{t-1}$, and today's
+technology, $a_t$. They are the **state**. Everything chosen today is a function of them, and with a linear model the
+function is linear:
+$$
+k_t = P_{kk}\,k_{t-1}+P_{ka}\,a_t,\qquad c_t = P_{ck}\,k_{t-1}+P_{ca}\,a_t .
+$$
+The four $P$'s are the undetermined coefficients. Labour and output follow from ① and ④:
+$$
+n_t = \frac{a_t+\alpha k_{t-1}-\sigma c_t}{\alpha+\varphi},\qquad
+y_t = d_k k_{t-1}+d_a a_t+d_c c_t,
+$$
+with $d_k=\alpha+\frac{(1-\alpha)\alpha}{\alpha+\varphi}$, $d_a=1+\frac{1-\alpha}{\alpha+\varphi}$, $d_c=-\frac{(1-\alpha)\sigma}{\alpha+\varphi}$.
+
+## Step 2: the capital coefficients (a quadratic)
+
+Put the guess into ③ and keep the terms in $k_{t-1}$. They must cancel for any $k_{t-1}$:
+$$
+\frac{K_*}{C_*}P_{kk}=\frac{Y_*}{C_*}(d_k+d_cP_{ck})+(1-\delta)\frac{K_*}{C_*}-P_{ck}
+\quad\Longrightarrow\quad P_{kk}=a_0+a_1P_{ck}.
+$$
+In ②, next period's values are $E_tc_{t+1}=P_{ck}k_t+P_{ca}\rho a_t$ and $E_ta_{t+1}=\rho a_t$, where
+$k_t=P_{kk}k_{t-1}+P_{ka}a_t$. The $k_{t-1}$ terms of ② give
+$$
+\sigma P_{ck}-s\,P_{ck}P_{kk}-m\,P_{kk}=0,\qquad
+s=\sigma\Big(1+\frac{\psi(1-\alpha)}{\alpha+\varphi}\Big),\quad m=\frac{\psi(1-\alpha)\varphi}{\alpha+\varphi}.
+$$
+Substituting $P_{kk}=a_0+a_1P_{ck}$ leaves a quadratic in $P_{ck}$, so there are two candidate solutions.
+
+```{r roots}
+solA <- rbc_solve(pA)
+knitr::kable(solA$roots, digits = 4, col.names = c("root $P_{ck}$", "implied $P_{kk}$", "stable?"),
+             caption = "The two roots of the quadratic (calibration A)")
+```
+
+One root makes capital grow without bound ($|P_{kk}|>1$), which violates the household's transversality condition.
+The other is stable. Exactly one stable root for one predetermined variable ($k$) is the **Blanchard-Kahn
+condition**: the solution exists and is unique.
+
+## Step 3: the technology coefficients (two linear equations)
+
+With $P_{ck}$ known, the $a_t$ terms of ③ and ② are linear in $(P_{ca},P_{ka})$:
+$$
+\begin{aligned}
+\Big(\frac{Y_*}{C_*}d_c-1\Big)P_{ca}-\frac{K_*}{C_*}P_{ka} &= -\frac{Y_*}{C_*}d_a\\
+\Big[\sigma(1-\rho)-\frac{\psi(1-\alpha)\sigma\rho}{\alpha+\varphi}\Big]P_{ca}
++\Big[-\sigma P_{ck}-\psi(1-\alpha)+\frac{\psi(1-\alpha)(\alpha-\sigma P_{ck})}{\alpha+\varphi}\Big]P_{ka}
+&= -\psi\rho\Big(1+\frac{1-\alpha}{\alpha+\varphi}\Big)
+\end{aligned}
+$$
+
+## The solution
+
+```{r decision-rules}
+knitr::kable(solA$H, digits = 4, col.names = c("on $k_{t-1}$", "on $a_t$"),
+             caption = "Decision rules, calibration A: each variable as a function of the state")
+solBK <- rbc_solve_bk(pA)
+cat(sprintf("Largest difference from the Blanchard-Kahn eigenvalue method: %.1e\n", max(abs(solA$H - solBK$H))))
+```
+
+$$
+k_t = `r fmt(solA$H["k",1],3)`\,k_{t-1}+`r fmt(solA$H["k",2],3)`\,a_t,\qquad
+c_t = `r fmt(solA$H["c",1],3)`\,k_{t-1}+`r fmt(solA$H["c",2],3)`\,a_t .
+$$
+
+The [automated checks](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/tests/run_checks.R) confirm that these
+rules satisfy every equation of the log-linear model, that the Blanchard-Kahn method agrees on 200 random
+parameter draws, and that a case with a known closed-form solution ($\sigma=1$, $\varphi=0$, $\delta=1$) comes out
+exactly.
+
+# Impulse responses
+
+A one-time 1% technology shock at $t=0$ ($\varepsilon_0=0.01$, then $\varepsilon_t=0$), so $a_t=\rho^t\varepsilon_0$.
+The state evolves as $(k_t,a_{t+1})' = F\,(k_{t-1},a_t)'$ with $F=\begin{pmatrix}P_{kk}&P_{ka}\\0&\rho\end{pmatrix}$,
+and each variable is its row of the decision rules times the state.
+
+```{r irf}
+#| fig-cap: "Responses to a one-time 1% technology shock, calibration A (percent deviation from steady state)"
+#| fig-width: 10
+#| fig-height: 6
+irfA <- rbc_irf(solA, shock = 0.01, horizon = 40)
+plot_irf(irfA)
+```
+
+```{r irf-facts}
+#| include: false
+peak <- function(x) which.max(x) - 1
+n_neg <- which(irfA$n < 0)[1] - 1
+```
+
+- **On impact**, output rises `r fmt(irfA$y[1])`%, more than the shock itself, because hours also rise (`r fmt(irfA$n[1])`%).
+- **Investment** jumps `r fmt(irfA$i[1])`%, about `r fmt(irfA$i[1] / irfA$y[1], 1)` times as much as output.
+  **Consumption** rises only `r fmt(irfA$c[1])`%.
+- **Hump shapes.** Capital builds up slowly and peaks after about `r peak(irfA$k)` quarters. Consumption keeps
+  rising for a while too and peaks after about `r peak(irfA$c)` quarters.
+- **Hours** fall below their steady state after about `r n_neg` quarters: households are richer, technology has
+  faded, and they take more leisure.
+
+# Second moments
+
+**Unconditional moments** are computed exactly from the solution, with no simulation: the variance of the state
+solves $\Sigma=F\Sigma F'+Q$, where $Q$ holds $\sigma_\varepsilon^2$ in the technology position; then
+$\operatorname{Var}(x)=h\Sigma h'$ and $\operatorname{Cov}(x_t,x_{t-1})=hF\Sigma h'$ for each row $h$ of the decision rules.
+
+```{r moments-unconditional}
+mA <- rbc_moments(solA)
+lab <- c("Variable", "Std. dev. (%)", "Relative to $y$", "First-order autocorr.", "Corr. with $y$")
+knitr::kable(mA, digits = 3, col.names = lab,
+             caption = "Unconditional moments of the log deviations, calibration A")
+```
+
+Business-cycle studies often report moments of **HP-filtered** simulated data instead, which removes the slow-moving
+part of each series (Kydland and Prescott, 1982; Hansen, 1985). For comparison:
+
+```{r moments-hp}
+hpA <- rbc_hp_moments(solA, n_obs = 200, n_rep = 200, seed = 1)
+knitr::kable(hpA, digits = 3, col.names = lab,
+             caption = "HP-filtered moments (lambda = 1600), mean over 200 simulated samples of 200 quarters, calibration A")
+```
+
+::: {.callout-tip}
+## Levels versus ratios
+
+Standard deviations scale one-for-one with the shock's standard deviation $\sigma_\varepsilon$; relative standard
+deviations, autocorrelations and correlations do not depend on it at all. With $\sigma_\varepsilon^2=`r pA$var_eps`$,
+$\sigma_\varepsilon=`r fmt(sqrt(pA$var_eps), 3)`$ and output's unconditional standard deviation is
+`r fmt(mA$sd_pct[4], 1)`%. With $\sigma_\varepsilon=0.0072$, a common estimate for US data, it would be
+`r fmt(mA$sd_pct[4] * 0.0072 / sqrt(pA$var_eps), 2)`%.
+:::
+
+# What a technology shock does to the business cycle
+
+1. **Impulse.** A positive shock raises the marginal products of labour and capital. Wages and the return to capital
+   rise, so households work more (the substitution effect dominates on impact) and output rises by more than the
+   shock.
+2. **Consumption smoothing.** The shock is temporary ($\rho=`r pA$rho`$), so households save most of the extra
+   income. Investment absorbs the boom: it is `r fmt(mA$rel_to_y[5], 1)` times as volatile as output, and
+   consumption `r fmt(mA$rel_to_y[2], 2)` times. This ranking (investment > output > consumption) is what the data
+   show.
+3. **Propagation.** The extra investment builds capital, which keeps output above its steady state after technology
+   has faded. Output's first-order autocorrelation (`r fmt(mA$autocorr1[4])`) is close to that of technology itself
+   ($\rho = `r pA$rho`$): the model adds persistence through capital, but most of it comes from the shock.
+4. **Co-movement.** Consumption, hours and investment are all procyclical. In HP-filtered data their correlations with
+   output are `r fmt(hpA$corr_y[2])`, `r fmt(hpA$corr_y[3])` and `r fmt(hpA$corr_y[5])`. One technology shock is
+   enough to produce a business cycle with the right broad shape.
+5. **Limits.** Hours are much smoother than output (`r fmt(hpA$rel_to_y[3])` of its volatility after HP filtering,
+   close to 1 in US data), and correlations are close to 1 because there is only one shock. Hansen (1985) makes labour
+   supply much more elastic with indivisible labour (utility linear in hours, $\varphi=0$), which raises the volatility
+   of hours.
+
+# Sensitivity: calibration B
+
+Calibration B makes labour supply less elastic ($\varphi=5$ instead of 2) and changes the shock variance.
+
+```{r compare-b}
+#| fig-cap: "Responses to a 1% technology shock: calibration A (solid) and B (dashed)"
+#| fig-width: 10
+#| fig-height: 6
+solB <- rbc_solve(pB)
+irfB <- rbc_irf(solB, shock = 0.01)
+plot_irf(irfA, irfB, labels = c("A: varphi = 2", "B: varphi = 5"))
+mB <- rbc_moments(solB)
+cmp <- data.frame(Variable = mA$variable,
+                  `A rel. to y` = mA$rel_to_y, `B rel. to y` = mB$rel_to_y,
+                  `A corr. with y` = mA$corr_y, `B corr. with y` = mB$corr_y, check.names = FALSE)
+knitr::kable(cmp, digits = 3, caption = "Unconditional moments relative to output: A and B")
+```
+
+Hours respond about half as much (`r fmt(irfB$n[1])`% on impact instead of `r fmt(irfA$n[1])`%), so output and
+investment respond a little less. The qualitative story does not change. The different shock variance in B moves
+only the levels of the standard deviations, not the shapes or the ratios.
+
+# Appendix: what the factor $\psi$ does {#appendix-what-the-factor-psi-does}
+
+Setting $\psi=1$ in the Euler equation (the shortcut mentioned above) makes the return on capital about 26 times
+more sensitive to $y_{t+1}-k_t$ than it really is.
+
+```{r psi}
+#| fig-cap: "Calibration A with the exact Euler equation (solid) and with psi set to 1 (dashed)"
+#| fig-width: 10
+#| fig-height: 6
+sol1 <- rbc_solve(rbc_params("A", euler_factor = FALSE))
+plot_irf(irfA, rbc_irf(sol1, shock = 0.01), labels = c("exact (psi = 0.038)", "psi = 1"))
+```
+
+With $\psi=1$, consumption **falls** on impact after a positive technology shock ($P_{ca}=`r fmt(sol1$H["c", 2], 3)`$),
+and hours and investment overshoot: households react to a tiny change in the interest rate as if it were large. The
+exact first-order approximation, which Dynare also computes when it linearizes the nonlinear model, keeps $\psi$.
+
+# References
+
+- Blanchard, O. J., and Kahn, C. M. (1980). The solution of linear difference models under rational expectations. *Econometrica*, 48(5), 1305-1311.
+- Hansen, G. D. (1985). Indivisible labor and the business cycle. *Journal of Monetary Economics*, 16(3), 309-327.
+- King, R. G., Plosser, C. I., and Rebelo, S. T. (1988). Production, growth and business cycles: I. The basic neoclassical model. *Journal of Monetary Economics*, 21(2-3), 195-232.
+- Klein, P. (2000). Using the generalized Schur form to solve a multivariate linear rational expectations model. *Journal of Economic Dynamics and Control*, 24(10), 1405-1423.
+- Kydland, F. E., and Prescott, E. C. (1982). Time to build and aggregate fluctuations. *Econometrica*, 50(6), 1345-1370.
+- Uhlig, H. (1999). A toolkit for analysing nonlinear dynamic stochastic models easily. In R. Marimon and A. Scott (Eds.), *Computational Methods for the Study of Dynamic Economies* (pp. 30-61). Oxford University Press.

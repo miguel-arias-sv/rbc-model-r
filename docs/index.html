@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Miguel Arias Rodas">
+<meta name="dcterms.date" content="2026-11-30">
+
+<title>A real business cycle model, solved by hand in R – An RBC model, solved by hand in R</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a3252ae49e7bd5aa35e3e16a7e0fe469.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-673f09021671136de9a6d076916c9903.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-a3252ae49e7bd5aa35e3e16a7e0fe469.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">An RBC model, solved by hand in R</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">The model and its solution</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./r-vs-dynare.html"> 
+<span class="menu-text">R vs MATLAB/Dynare</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./run-it-yourself.html"> 
+<span class="menu-text">Run it yourself</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/miguel-arias-sv/rbc-model-r"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-model" id="toc-the-model" class="nav-link active" data-scroll-target="#the-model"><span class="header-section-number">1</span> The model</a></li>
+  <li><a href="#log-linearization" id="toc-log-linearization" class="nav-link" data-scroll-target="#log-linearization"><span class="header-section-number">2</span> Log-linearization</a>
+  <ul class="collapse">
+  <li><a href="#the-idea" id="toc-the-idea" class="nav-link" data-scroll-target="#the-idea"><span class="header-section-number">2.1</span> The idea</a></li>
+  <li><a href="#equation-by-equation" id="toc-equation-by-equation" class="nav-link" data-scroll-target="#equation-by-equation"><span class="header-section-number">2.2</span> Equation by equation</a></li>
+  </ul></li>
+  <li><a href="#calibration-and-steady-state" id="toc-calibration-and-steady-state" class="nav-link" data-scroll-target="#calibration-and-steady-state"><span class="header-section-number">3</span> Calibration and steady state</a></li>
+  <li><a href="#solving-the-model-by-undetermined-coefficients" id="toc-solving-the-model-by-undetermined-coefficients" class="nav-link" data-scroll-target="#solving-the-model-by-undetermined-coefficients"><span class="header-section-number">4</span> Solving the model by undetermined coefficients</a>
+  <ul class="collapse">
+  <li><a href="#warm-up-one-equation" id="toc-warm-up-one-equation" class="nav-link" data-scroll-target="#warm-up-one-equation"><span class="header-section-number">4.1</span> Warm-up: one equation</a></li>
+  <li><a href="#step-1-the-state-and-the-guess" id="toc-step-1-the-state-and-the-guess" class="nav-link" data-scroll-target="#step-1-the-state-and-the-guess"><span class="header-section-number">4.2</span> Step 1: the state and the guess</a></li>
+  <li><a href="#step-2-the-capital-coefficients-a-quadratic" id="toc-step-2-the-capital-coefficients-a-quadratic" class="nav-link" data-scroll-target="#step-2-the-capital-coefficients-a-quadratic"><span class="header-section-number">4.3</span> Step 2: the capital coefficients (a quadratic)</a></li>
+  <li><a href="#step-3-the-technology-coefficients-two-linear-equations" id="toc-step-3-the-technology-coefficients-two-linear-equations" class="nav-link" data-scroll-target="#step-3-the-technology-coefficients-two-linear-equations"><span class="header-section-number">4.4</span> Step 3: the technology coefficients (two linear equations)</a></li>
+  <li><a href="#the-solution" id="toc-the-solution" class="nav-link" data-scroll-target="#the-solution"><span class="header-section-number">4.5</span> The solution</a></li>
+  </ul></li>
+  <li><a href="#impulse-responses" id="toc-impulse-responses" class="nav-link" data-scroll-target="#impulse-responses"><span class="header-section-number">5</span> Impulse responses</a></li>
+  <li><a href="#second-moments" id="toc-second-moments" class="nav-link" data-scroll-target="#second-moments"><span class="header-section-number">6</span> Second moments</a></li>
+  <li><a href="#what-a-technology-shock-does-to-the-business-cycle" id="toc-what-a-technology-shock-does-to-the-business-cycle" class="nav-link" data-scroll-target="#what-a-technology-shock-does-to-the-business-cycle"><span class="header-section-number">7</span> What a technology shock does to the business cycle</a></li>
+  <li><a href="#sensitivity-calibration-b" id="toc-sensitivity-calibration-b" class="nav-link" data-scroll-target="#sensitivity-calibration-b"><span class="header-section-number">8</span> Sensitivity: calibration B</a></li>
+  <li><a href="#appendix-what-the-factor-psi-does" id="toc-appendix-what-the-factor-psi-does" class="nav-link" data-scroll-target="#appendix-what-the-factor-psi-does"><span class="header-section-number">9</span> Appendix: what the factor <span class="math inline">\psi</span> does</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">10</span> References</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">A real business cycle model, solved by hand in R</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<p class="subtitle lead">Log-linearization, the method of undetermined coefficients, impulse responses and second moments, in base R</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Miguel Arias Rodas </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 30, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What this is
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>An exercise from my graduate coursework in Economics. It takes the textbook real business cycle (RBC) model, log-linearizes it by hand, and solves it with the <strong>method of undetermined coefficients</strong>: guess that today’s choices are linear in the state, substitute, and match coefficients. Everything runs in <strong>base R, with no packages</strong>. A second, independent method (Blanchard and Kahn, 1980) gives the same answer to 15 digits, and the page <a href="./r-vs-dynare.html">R vs MATLAB/Dynare</a> shows how each step maps to the usual Dynare workflow.</p>
+<p>Open the code under any result with <strong>Show the R code</strong>. All the functions are in <a href="https://github.com/miguel-arias-sv/rbc-model-r/blob/main/R/rbc.R"><code>R/rbc.R</code></a>.</p>
+</div>
+</div>
+<section id="the-model" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> The model</h1>
+<p>A representative household chooses consumption <span class="math inline">C_t</span>, hours <span class="math inline">N_t</span> and saving to maximize <span class="math display">
+E_0\sum_{t=0}^{\infty}\beta^t\left\{\frac{C_t^{1-\sigma}}{1-\sigma}-\frac{N_t^{1+\varphi}}{1+\varphi}\right\}.
+</span> A firm produces with capital installed last period, <span class="math inline">Y_t = A_tK_{t-1}^{\alpha}N_t^{1-\alpha}</span>, and capital accumulates as <span class="math inline">K_t = I_t + (1-\delta)K_{t-1}</span>. Technology follows <span class="math inline">A_t = A_{t-1}^{\rho}e^{\varepsilon_t}</span>, that is <span class="math inline">\log A_t = \rho\log A_{t-1}+\varepsilon_t</span> with <span class="math inline">\varepsilon_t \sim \text{i.i.d. } N(0,\sigma_\varepsilon^2)</span>.</p>
+<p>The competitive equilibrium is a path of <span class="math inline">(Y_t, C_t, K_t, N_t, A_t, I_t)</span> that solves six equations:</p>
+<p><span class="math display">
+\begin{aligned}
+(1-\alpha)A_tK_{t-1}^{\alpha}N_t^{-\alpha} &amp;= C_t^{\sigma}N_t^{\varphi} &amp;&amp;\text{① labour market}\\
+E_t\{\alpha A_{t+1}K_t^{\alpha-1}N_{t+1}^{1-\alpha}\}+1-\delta &amp;= \tfrac{1}{\beta}E_t\{(C_{t+1}/C_t)^{\sigma}\} &amp;&amp;\text{② Euler equation}\\
+Y_t &amp;= C_t + K_t-(1-\delta)K_{t-1} &amp;&amp;\text{③ goods market}\\
+Y_t &amp;= A_tK_{t-1}^{\alpha}N_t^{1-\alpha} &amp;&amp;\text{④ production}\\
+A_t &amp;= A_{t-1}^{\rho}e^{\varepsilon_t} &amp;&amp;\text{⑤ technology}\\
+I_t &amp;= K_t-(1-\delta)K_{t-1} &amp;&amp;\text{⑥ investment}
+\end{aligned}
+</span></p>
+<p>The left side of ① is the marginal product of labour (the wage the firm pays). The right side is the household’s marginal rate of substitution between leisure and consumption. ② says that one unit saved as capital (marginal product plus undepreciated capital) must be worth as much as the consumption given up. With no distortions, the same equations come out of the social planner’s problem.</p>
+</section>
+<section id="log-linearization" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Log-linearization</h1>
+<section id="the-idea" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="the-idea"><span class="header-section-number">2.1</span> The idea</h2>
+<p>Write each variable as its steady state times a percentage gap. With <span class="math inline">x_t \equiv \log(X_t/X_*)</span>, <span class="math display">
+X_t = X_*\frac{X_t}{X_*} = X_*\,e^{\log(X_t/X_*)} = X_*\,e^{x_t}.
+</span> <span class="math inline">x_t</span> is (approximately) the <strong>percent deviation</strong> of <span class="math inline">X_t</span> from its steady state: <span class="math inline">x_t = \log\big(1+\tfrac{X_t-X_*}{X_*}\big)\approx \tfrac{X_t-X_*}{X_*}</span>.</p>
+<p>A first-order Taylor expansion around <span class="math inline">x_t = 0</span> gives <span class="math inline">e^{x_t}\approx e^0 + e^0(x_t-0) = 1+x_t</span>. Everything else follows from a few patterns:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Expression</th>
+<th>First-order approximation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">X_t = X_*e^{x_t}</span></td>
+<td><span class="math inline">X_*(1+x_t)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">X_t^{a}=X_*^{a}e^{a x_t}</span></td>
+<td><span class="math inline">X_*^{a}(1+a x_t)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">X_tY_t</span></td>
+<td><span class="math inline">X_*Y_*(1+x_t+y_t)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">X_t + Y_t</span></td>
+<td><span class="math inline">X_*(1+x_t)+Y_*(1+y_t)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Products of two small deviations, such as <span class="math inline">x_ty_t</span>, are of second order and are dropped.</p>
+</section>
+<section id="equation-by-equation" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="equation-by-equation"><span class="header-section-number">2.2</span> Equation by equation</h2>
+<p><strong>⑤ Technology.</strong> Take logs: <span class="math inline">\log A_t=\rho\log A_{t-1}+\varepsilon_t</span>. In the steady state <span class="math inline">\log A_*=\rho\log A_*</span>, so <span class="math inline">A_*=1</span>. Subtract the two: <span class="math display">
+a_t = \rho a_{t-1}+\varepsilon_t .
+</span></p>
+<p><strong>④ Production.</strong> <span class="math inline">Y_*(1+y_t) = A_*(1+a_t)\,K_*^{\alpha}(1+\alpha k_{t-1})\,N_*^{1-\alpha}(1+(1-\alpha)n_t)</span>. The steady state <span class="math inline">Y_*=A_*K_*^{\alpha}N_*^{1-\alpha}</span> cancels; multiply out and drop the products of deviations: <span class="math display">
+y_t = a_t+\alpha k_{t-1}+(1-\alpha)n_t .
+</span></p>
+<p><strong>① Labour market.</strong> The same steps on both sides: <span class="math display">
+a_t+\alpha k_{t-1}-\alpha n_t = \sigma c_t+\varphi n_t .
+</span></p>
+<p><strong>③ Goods market.</strong> <span class="math inline">C_*(1+c_t)=Y_*(1+y_t)-K_*(1+k_t)+(1-\delta)K_*(1+k_{t-1})</span>. The steady state <span class="math inline">C_*=Y_*-\delta K_*</span> cancels the constants; divide by <span class="math inline">C_*</span>: <span class="math display">
+c_t = \frac{Y_*}{C_*}y_t-\frac{K_*}{C_*}k_t+(1-\delta)\frac{K_*}{C_*}k_{t-1}.
+</span></p>
+<p><strong>② Euler equation.</strong> The left side is the gross return on capital, <span class="math inline">\alpha\frac{Y_{t+1}}{K_t}+1-\delta</span>. In the steady state it equals <span class="math inline">1/\beta</span>, so its capital-income part is <span class="math inline">\alpha\frac{Y_*}{K_*}=\frac1\beta-(1-\delta)</span>. A 1% rise in <span class="math inline">Y_{t+1}/K_t</span> raises the gross return by <span class="math inline">\alpha\frac{Y_*}{K_*}</span> percentage points, which is a share <span class="math inline">\psi=\frac{\alpha Y_*/K_*}{1/\beta}=1-\beta(1-\delta)</span> of the return itself. The right side moves by <span class="math inline">\sigma(c_{t+1}-c_t)</span>. Using ④ one period ahead for <span class="math inline">y_{t+1}-k_t</span>: <span class="math display">
+0 = E_t\big\{\sigma(c_t-c_{t+1})+\psi\,[\,a_{t+1}-(1-\alpha)k_t+(1-\alpha)n_{t+1}\,]\big\},\qquad \psi = 1-\beta(1-\delta).
+</span> With quarterly depreciation, <span class="math inline">\psi</span> is small (about 0.04): only the marginal product part of the return moves, not the undepreciated capital. A common shortcut drops <span class="math inline">\psi</span> (sets it to 1); the <a href="#appendix-what-the-factor-psi-does">appendix</a> shows why that matters.</p>
+<p><strong>⑥ Investment.</strong> <span class="math inline">K_*k_t = I_*i_t+(1-\delta)K_*k_{t-1}</span> with <span class="math inline">I_*=\delta K_*</span>: <span class="math display">
+i_t = \tfrac{1}{\delta}\big[k_t-(1-\delta)k_{t-1}\big].
+</span></p>
+</section>
+</section>
+<section id="calibration-and-steady-state" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Calibration and steady state</h1>
+<p>Parameters are chosen in three steps: values from other studies (<span class="math inline">\sigma, \beta, \delta, \varphi, \alpha</span>); values that match long-run averages in the data (the steady-state ratios below); and the technology process (<span class="math inline">\rho</span>, <span class="math inline">\sigma_\varepsilon^2</span>), chosen to match second moments. The model is quarterly. Two calibrations are kept: <strong>A</strong> is the baseline, <strong>B</strong> changes the labour-supply curvature and the shock variance.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pA <span class="ot">&lt;-</span> <span class="fu">rbc_params</span>(<span class="st">"A"</span>); pB <span class="ot">&lt;-</span> <span class="fu">rbc_params</span>(<span class="st">"B"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>show <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sigma"</span>, <span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"delta"</span>, <span class="st">"varphi"</span>, <span class="st">"rho"</span>, <span class="st">"var_eps"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Parameter =</span> <span class="fu">c</span>(<span class="st">"$</span><span class="sc">\\</span><span class="st">sigma$ (inverse elasticity of substitution)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">alpha$ (capital share)"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">beta$ (discount factor)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">delta$ (depreciation, quarterly)"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">varphi$ (inverse Frisch elasticity)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">rho$ (persistence of technology)"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">sigma_</span><span class="sc">\\</span><span class="st">varepsilon^2$ (variance of the shock)"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                  <span class="at">A =</span> <span class="fu">unlist</span>(pA[show]), <span class="at">B =</span> <span class="fu">unlist</span>(pB[show]), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(cal, <span class="at">caption =</span> <span class="st">"Calibration"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Calibration</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\sigma</span> (inverse elasticity of substitution)</td>
+<td style="text-align: right;">2.000</td>
+<td style="text-align: right;">2.0000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\alpha</span> (capital share)</td>
+<td style="text-align: right;">0.360</td>
+<td style="text-align: right;">0.3600</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\beta</span> (discount factor)</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.9900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\delta</span> (depreciation, quarterly)</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">0.0280</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\varphi</span> (inverse Frisch elasticity)</td>
+<td style="text-align: right;">2.000</td>
+<td style="text-align: right;">5.0000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\rho</span> (persistence of technology)</td>
+<td style="text-align: right;">0.900</td>
+<td style="text-align: right;">0.9000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\sigma_\varepsilon^2</span> (variance of the shock)</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.0129</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The steady state follows from ② and ③ with <span class="math inline">A_*=1</span>: <span class="math display">
+\frac{K_*}{N_*}=\left(\frac{\alpha}{1/\beta-(1-\delta)}\right)^{\frac{1}{1-\alpha}},\qquad
+\frac{Y_*}{K_*}=\left(\frac{K_*}{N_*}\right)^{\alpha-1},\qquad
+\frac{C_*}{K_*}=\frac{Y_*}{K_*}-\delta .
+</span></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ssA <span class="ot">&lt;-</span> <span class="fu">rbc_steady_state</span>(pA)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ss_tab <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Ratio =</span> <span class="fu">c</span>(<span class="st">"$K_*/N_*$"</span>, <span class="st">"$Y_*/K_*$ (quarterly)"</span>, <span class="st">"$C_*/Y_*$"</span>, <span class="st">"$I_*/Y_*$"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">psi = 1-</span><span class="sc">\\</span><span class="st">beta(1-</span><span class="sc">\\</span><span class="st">delta)$"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">Value =</span> <span class="fu">c</span>(ssA<span class="sc">$</span>KN, ssA<span class="sc">$</span>YK, ssA<span class="sc">$</span>CY, ssA<span class="sc">$</span>IY, ssA<span class="sc">$</span>psi))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(ss_tab, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">caption =</span> <span class="st">"Steady-state ratios (they do not depend on $</span><span class="sc">\\</span><span class="st">sigma$ or $</span><span class="sc">\\</span><span class="st">varphi$)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Steady-state ratios (they do not depend on <span class="math inline">\sigma</span> or <span class="math inline">\varphi</span>)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ratio</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">K_*/N_*</span></td>
+<td style="text-align: right;">33.4202</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">Y_*/K_*</span> (quarterly)</td>
+<td style="text-align: right;">0.1058</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">C_*/Y_*</span></td>
+<td style="text-align: right;">0.7354</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">I_*/Y_*</span></td>
+<td style="text-align: right;">0.2646</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\psi = 1-\beta(1-\delta)</span></td>
+<td style="text-align: right;">0.0377</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Consumption is 74% of output and investment 26%. The capital stock is 2.4 years of output.</p>
+</section>
+<section id="solving-the-model-by-undetermined-coefficients" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Solving the model by undetermined coefficients</h1>
+<section id="warm-up-one-equation" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="warm-up-one-equation"><span class="header-section-number">4.1</span> Warm-up: one equation</h2>
+<p>Take <span class="math inline">y_t=\lambda x_t+\beta E_t\{y_{t+1}\}</span> with an exogenous <span class="math inline">x_t=\rho x_{t-1}+\varepsilon_t</span>. Guess that <span class="math inline">y_t</span> is linear in what is known today, <span class="math inline">y_t=\Gamma_0x_t+\Gamma_1\varepsilon_t</span>. Then <span class="math inline">E_t\{y_{t+1}\}=\Gamma_0\rho x_t</span>, and substituting the guess: <span class="math display">
+\Gamma_0x_t+\Gamma_1\varepsilon_t=\lambda x_t+\beta\Gamma_0\rho x_t .
+</span> This must hold for <strong>every</strong> <span class="math inline">x_t</span> and <span class="math inline">\varepsilon_t</span>, so the coefficients on each side must match: <span class="math inline">\Gamma_1=0</span> and <span class="math inline">\Gamma_0=\lambda+\beta\rho\Gamma_0</span>, that is <span class="math inline">\Gamma_0=\frac{\lambda}{1-\beta\rho}</span>. The RBC model works the same way, with a few more equations.</p>
+</section>
+<section id="step-1-the-state-and-the-guess" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="step-1-the-state-and-the-guess"><span class="header-section-number">4.2</span> Step 1: the state and the guess</h2>
+<p>At the start of period <span class="math inline">t</span>, two things are given: the capital installed last period, <span class="math inline">k_{t-1}</span>, and today’s technology, <span class="math inline">a_t</span>. They are the <strong>state</strong>. Everything chosen today is a function of them, and with a linear model the function is linear: <span class="math display">
+k_t = P_{kk}\,k_{t-1}+P_{ka}\,a_t,\qquad c_t = P_{ck}\,k_{t-1}+P_{ca}\,a_t .
+</span> The four <span class="math inline">P</span>’s are the undetermined coefficients. Labour and output follow from ① and ④: <span class="math display">
+n_t = \frac{a_t+\alpha k_{t-1}-\sigma c_t}{\alpha+\varphi},\qquad
+y_t = d_k k_{t-1}+d_a a_t+d_c c_t,
+</span> with <span class="math inline">d_k=\alpha+\frac{(1-\alpha)\alpha}{\alpha+\varphi}</span>, <span class="math inline">d_a=1+\frac{1-\alpha}{\alpha+\varphi}</span>, <span class="math inline">d_c=-\frac{(1-\alpha)\sigma}{\alpha+\varphi}</span>.</p>
+</section>
+<section id="step-2-the-capital-coefficients-a-quadratic" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="step-2-the-capital-coefficients-a-quadratic"><span class="header-section-number">4.3</span> Step 2: the capital coefficients (a quadratic)</h2>
+<p>Put the guess into ③ and keep the terms in <span class="math inline">k_{t-1}</span>. They must cancel for any <span class="math inline">k_{t-1}</span>: <span class="math display">
+\frac{K_*}{C_*}P_{kk}=\frac{Y_*}{C_*}(d_k+d_cP_{ck})+(1-\delta)\frac{K_*}{C_*}-P_{ck}
+\quad\Longrightarrow\quad P_{kk}=a_0+a_1P_{ck}.
+</span> In ②, next period’s values are <span class="math inline">E_tc_{t+1}=P_{ck}k_t+P_{ca}\rho a_t</span> and <span class="math inline">E_ta_{t+1}=\rho a_t</span>, where <span class="math inline">k_t=P_{kk}k_{t-1}+P_{ka}a_t</span>. The <span class="math inline">k_{t-1}</span> terms of ② give <span class="math display">
+\sigma P_{ck}-s\,P_{ck}P_{kk}-m\,P_{kk}=0,\qquad
+s=\sigma\Big(1+\frac{\psi(1-\alpha)}{\alpha+\varphi}\Big),\quad m=\frac{\psi(1-\alpha)\varphi}{\alpha+\varphi}.
+</span> Substituting <span class="math inline">P_{kk}=a_0+a_1P_{ck}</span> leaves a quadratic in <span class="math inline">P_{ck}</span>, so there are two candidate solutions.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>solA <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(pA)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(solA<span class="sc">$</span>roots, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"root $P_{ck}$"</span>, <span class="st">"implied $P_{kk}$"</span>, <span class="st">"stable?"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"The two roots of the quadratic (calibration A)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>The two roots of the quadratic (calibration A)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">root <span class="math inline">P_{ck}</span></th>
+<th style="text-align: right;">implied <span class="math inline">P_{kk}</span></th>
+<th style="text-align: left;">stable?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-0.1888</td>
+<td style="text-align: right;">1.0460</td>
+<td style="text-align: left;">FALSE</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.4046</td>
+<td style="text-align: right;">0.9657</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>One root makes capital grow without bound (<span class="math inline">|P_{kk}|&gt;1</span>), which violates the household’s transversality condition. The other is stable. Exactly one stable root for one predetermined variable (<span class="math inline">k</span>) is the <strong>Blanchard-Kahn condition</strong>: the solution exists and is unique.</p>
+</section>
+<section id="step-3-the-technology-coefficients-two-linear-equations" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="step-3-the-technology-coefficients-two-linear-equations"><span class="header-section-number">4.4</span> Step 3: the technology coefficients (two linear equations)</h2>
+<p>With <span class="math inline">P_{ck}</span> known, the <span class="math inline">a_t</span> terms of ③ and ② are linear in <span class="math inline">(P_{ca},P_{ka})</span>: <span class="math display">
+\begin{aligned}
+\Big(\frac{Y_*}{C_*}d_c-1\Big)P_{ca}-\frac{K_*}{C_*}P_{ka} &amp;= -\frac{Y_*}{C_*}d_a\\
+\Big[\sigma(1-\rho)-\frac{\psi(1-\alpha)\sigma\rho}{\alpha+\varphi}\Big]P_{ca}
++\Big[-\sigma P_{ck}-\psi(1-\alpha)+\frac{\psi(1-\alpha)(\alpha-\sigma P_{ck})}{\alpha+\varphi}\Big]P_{ka}
+&amp;= -\psi\rho\Big(1+\frac{1-\alpha}{\alpha+\varphi}\Big)
+\end{aligned}
+</span></p>
+</section>
+<section id="the-solution" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="the-solution"><span class="header-section-number">4.5</span> The solution</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(solA<span class="sc">$</span>H, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"on $k_{t-1}$"</span>, <span class="st">"on $a_t$"</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Decision rules, calibration A: each variable as a function of the state"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Decision rules, calibration A: each variable as a function of the state</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">on <span class="math inline">k_{t-1}</span></th>
+<th style="text-align: right;">on <span class="math inline">a_t</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">k</td>
+<td style="text-align: right;">0.9657</td>
+<td style="text-align: right;">0.1026</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">c</td>
+<td style="text-align: right;">0.4046</td>
+<td style="text-align: right;">0.2360</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">n</td>
+<td style="text-align: right;">-0.1904</td>
+<td style="text-align: right;">0.2238</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">y</td>
+<td style="text-align: right;">0.2382</td>
+<td style="text-align: right;">1.1432</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">i</td>
+<td style="text-align: right;">-0.2247</td>
+<td style="text-align: right;">3.6652</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>solBK <span class="ot">&lt;-</span> <span class="fu">rbc_solve_bk</span>(pA)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"Largest difference from the Blanchard-Kahn eigenvalue method: %.1e</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">max</span>(<span class="fu">abs</span>(solA<span class="sc">$</span>H <span class="sc">-</span> solBK<span class="sc">$</span>H))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Largest difference from the Blanchard-Kahn eigenvalue method: 8.9e-16</code></pre>
+</div>
+</div>
+<p><span class="math display">
+k_t = 0.966\,k_{t-1}+0.103\,a_t,\qquad
+c_t = 0.405\,k_{t-1}+0.236\,a_t .
+</span></p>
+<p>The <a href="https://github.com/miguel-arias-sv/rbc-model-r/blob/main/tests/run_checks.R">automated checks</a> confirm that these rules satisfy every equation of the log-linear model, that the Blanchard-Kahn method agrees on 200 random parameter draws, and that a case with a known closed-form solution (<span class="math inline">\sigma=1</span>, <span class="math inline">\varphi=0</span>, <span class="math inline">\delta=1</span>) comes out exactly.</p>
+</section>
+</section>
+<section id="impulse-responses" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Impulse responses</h1>
+<p>A one-time 1% technology shock at <span class="math inline">t=0</span> (<span class="math inline">\varepsilon_0=0.01</span>, then <span class="math inline">\varepsilon_t=0</span>), so <span class="math inline">a_t=\rho^t\varepsilon_0</span>. The state evolves as <span class="math inline">(k_t,a_{t+1})' = F\,(k_{t-1},a_t)'</span> with <span class="math inline">F=\begin{pmatrix}P_{kk}&amp;P_{ka}\\0&amp;\rho\end{pmatrix}</span>, and each variable is its row of the decision rules times the state.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>irfA <span class="ot">&lt;-</span> <span class="fu">rbc_irf</span>(solA, <span class="at">shock =</span> <span class="fl">0.01</span>, <span class="at">horizon =</span> <span class="dv">40</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/irf-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Responses to a one-time 1% technology shock, calibration A (percent deviation from steady state)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>On impact</strong>, output rises 1.14%, more than the shock itself, because hours also rise (0.22%).</li>
+<li><strong>Investment</strong> jumps 3.67%, about 3.2 times as much as output. <strong>Consumption</strong> rises only 0.24%.</li>
+<li><strong>Hump shapes.</strong> Capital builds up slowly and peaks after about 15 quarters. Consumption keeps rising for a while too and peaks after about 9 quarters.</li>
+<li><strong>Hours</strong> fall below their steady state after about 8 quarters: households are richer, technology has faded, and they take more leisure.</li>
+</ul>
+</section>
+<section id="second-moments" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Second moments</h1>
+<p><strong>Unconditional moments</strong> are computed exactly from the solution, with no simulation: the variance of the state solves <span class="math inline">\Sigma=F\Sigma F'+Q</span>, where <span class="math inline">Q</span> holds <span class="math inline">\sigma_\varepsilon^2</span> in the technology position; then <span class="math inline">\operatorname{Var}(x)=h\Sigma h'</span> and <span class="math inline">\operatorname{Cov}(x_t,x_{t-1})=hF\Sigma h'</span> for each row <span class="math inline">h</span> of the decision rules.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mA <span class="ot">&lt;-</span> <span class="fu">rbc_moments</span>(solA)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>lab <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Variable"</span>, <span class="st">"Std. dev. (%)"</span>, <span class="st">"Relative to $y$"</span>, <span class="st">"First-order autocorr."</span>, <span class="st">"Corr. with $y$"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(mA, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">col.names =</span> lab,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Unconditional moments of the log deviations, calibration A"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Unconditional moments of the log deviations, calibration A</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 18%">
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Std. dev. (%)</th>
+<th style="text-align: right;">Relative to <span class="math inline">y</span></th>
+<th style="text-align: right;">First-order autocorr.</th>
+<th style="text-align: right;">Corr. with <span class="math inline">y</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">k</td>
+<td style="text-align: right;">93.859</td>
+<td style="text-align: right;">1.108</td>
+<td style="text-align: right;">0.998</td>
+<td style="text-align: right;">0.709</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">c</td>
+<td style="text-align: right;">46.844</td>
+<td style="text-align: right;">0.553</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.847</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">n</td>
+<td style="text-align: right;">16.720</td>
+<td style="text-align: right;">0.197</td>
+<td style="text-align: right;">0.922</td>
+<td style="text-align: right;">0.108</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">y</td>
+<td style="text-align: right;">84.709</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.929</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">i</td>
+<td style="text-align: right;">221.096</td>
+<td style="text-align: right;">2.610</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">0.950</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Business-cycle studies often report moments of <strong>HP-filtered</strong> simulated data instead, which removes the slow-moving part of each series (Kydland and Prescott, 1982; Hansen, 1985). For comparison:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>hpA <span class="ot">&lt;-</span> <span class="fu">rbc_hp_moments</span>(solA, <span class="at">n_obs =</span> <span class="dv">200</span>, <span class="at">n_rep =</span> <span class="dv">200</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(hpA, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">col.names =</span> lab,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"HP-filtered moments (lambda = 1600), mean over 200 simulated samples of 200 quarters, calibration A"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>HP-filtered moments (lambda = 1600), mean over 200 simulated samples of 200 quarters, calibration A</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 18%">
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Std. dev. (%)</th>
+<th style="text-align: right;">Relative to <span class="math inline">y</span></th>
+<th style="text-align: right;">First-order autocorr.</th>
+<th style="text-align: right;">Corr. with <span class="math inline">y</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">k</td>
+<td style="text-align: right;">11.757</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">0.331</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">c</td>
+<td style="text-align: right;">9.296</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">0.894</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">n</td>
+<td style="text-align: right;">8.163</td>
+<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.680</td>
+<td style="text-align: right;">0.940</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">y</td>
+<td style="text-align: right;">39.603</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.682</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">i</td>
+<td style="text-align: right;">127.157</td>
+<td style="text-align: right;">3.211</td>
+<td style="text-align: right;">0.675</td>
+<td style="text-align: right;">0.996</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Levels versus ratios
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Standard deviations scale one-for-one with the shock’s standard deviation <span class="math inline">\sigma_\varepsilon</span>; relative standard deviations, autocorrelations and correlations do not depend on it at all. With <span class="math inline">\sigma_\varepsilon^2=0.075</span>, <span class="math inline">\sigma_\varepsilon=0.274</span> and output’s unconditional standard deviation is 84.7%. With <span class="math inline">\sigma_\varepsilon=0.0072</span>, a common estimate for US data, it would be 2.23%.</p>
+</div>
+</div>
+</section>
+<section id="what-a-technology-shock-does-to-the-business-cycle" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> What a technology shock does to the business cycle</h1>
+<ol type="1">
+<li><strong>Impulse.</strong> A positive shock raises the marginal products of labour and capital. Wages and the return to capital rise, so households work more (the substitution effect dominates on impact) and output rises by more than the shock.</li>
+<li><strong>Consumption smoothing.</strong> The shock is temporary (<span class="math inline">\rho=0.9</span>), so households save most of the extra income. Investment absorbs the boom: it is 2.6 times as volatile as output, and consumption 0.55 times. This ranking (investment &gt; output &gt; consumption) is what the data show.</li>
+<li><strong>Propagation.</strong> The extra investment builds capital, which keeps output above its steady state after technology has faded. Output’s first-order autocorrelation (0.93) is close to that of technology itself (<span class="math inline">\rho = 0.9</span>): the model adds persistence through capital, but most of it comes from the shock.</li>
+<li><strong>Co-movement.</strong> Consumption, hours and investment are all procyclical. In HP-filtered data their correlations with output are 0.89, 0.94 and 1.00. One technology shock is enough to produce a business cycle with the right broad shape.</li>
+<li><strong>Limits.</strong> Hours are much smoother than output (0.21 of its volatility after HP filtering, close to 1 in US data), and correlations are close to 1 because there is only one shock. Hansen (1985) makes labour supply much more elastic with indivisible labour (utility linear in hours, <span class="math inline">\varphi=0</span>), which raises the volatility of hours.</li>
+</ol>
+</section>
+<section id="sensitivity-calibration-b" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Sensitivity: calibration B</h1>
+<p>Calibration B makes labour supply less elastic (<span class="math inline">\varphi=5</span> instead of 2) and changes the shock variance.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>solB <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(pB)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>irfB <span class="ot">&lt;-</span> <span class="fu">rbc_irf</span>(solB, <span class="at">shock =</span> <span class="fl">0.01</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA, irfB, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"A: varphi = 2"</span>, <span class="st">"B: varphi = 5"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/compare-b-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Responses to a 1% technology shock: calibration A (solid) and B (dashed)</figcaption>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>mB <span class="ot">&lt;-</span> <span class="fu">rbc_moments</span>(solB)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Variable =</span> mA<span class="sc">$</span>variable,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                  <span class="st">`</span><span class="at">A rel. to y</span><span class="st">`</span> <span class="ot">=</span> mA<span class="sc">$</span>rel_to_y, <span class="st">`</span><span class="at">B rel. to y</span><span class="st">`</span> <span class="ot">=</span> mB<span class="sc">$</span>rel_to_y,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                  <span class="st">`</span><span class="at">A corr. with y</span><span class="st">`</span> <span class="ot">=</span> mA<span class="sc">$</span>corr_y, <span class="st">`</span><span class="at">B corr. with y</span><span class="st">`</span> <span class="ot">=</span> mB<span class="sc">$</span>corr_y, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(cmp, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">caption =</span> <span class="st">"Unconditional moments relative to output: A and B"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Unconditional moments relative to output: A and B</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">A rel. to y</th>
+<th style="text-align: right;">B rel. to y</th>
+<th style="text-align: right;">A corr. with y</th>
+<th style="text-align: right;">B corr. with y</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">k</td>
+<td style="text-align: right;">1.108</td>
+<td style="text-align: right;">1.127</td>
+<td style="text-align: right;">0.709</td>
+<td style="text-align: right;">0.736</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">c</td>
+<td style="text-align: right;">0.553</td>
+<td style="text-align: right;">0.587</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.866</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">n</td>
+<td style="text-align: right;">0.197</td>
+<td style="text-align: right;">0.098</td>
+<td style="text-align: right;">0.108</td>
+<td style="text-align: right;">-0.029</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">y</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">i</td>
+<td style="text-align: right;">2.610</td>
+<td style="text-align: right;">2.504</td>
+<td style="text-align: right;">0.950</td>
+<td style="text-align: right;">0.945</td>
+</tr>
+</tbody>
+</table>
+<p>Responses to a 1% technology shock: calibration A (solid) and B (dashed)</p>
+</div>
+</div>
+<p>Hours respond about half as much (0.10% on impact instead of 0.22%), so output and investment respond a little less. The qualitative story does not change. The different shock variance in B moves only the levels of the standard deviations, not the shapes or the ratios.</p>
+</section>
+<section id="appendix-what-the-factor-psi-does" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Appendix: what the factor <span class="math inline">\psi</span> does</h1>
+<p>Setting <span class="math inline">\psi=1</span> in the Euler equation (the shortcut mentioned above) makes the return on capital about 26 times more sensitive to <span class="math inline">y_{t+1}-k_t</span> than it really is.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>sol1 <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(<span class="fu">rbc_params</span>(<span class="st">"A"</span>, <span class="at">euler_factor =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA, <span class="fu">rbc_irf</span>(sol1, <span class="at">shock =</span> <span class="fl">0.01</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"exact (psi = 0.038)"</span>, <span class="st">"psi = 1"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/psi-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Calibration A with the exact Euler equation (solid) and with psi set to 1 (dashed)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With <span class="math inline">\psi=1</span>, consumption <strong>falls</strong> on impact after a positive technology shock (<span class="math inline">P_{ca}=-0.553</span>), and hours and investment overshoot: households react to a tiny change in the interest rate as if it were large. The exact first-order approximation, which Dynare also computes when it linearizes the nonlinear model, keeps <span class="math inline">\psi</span>.</p>
+</section>
+<section id="references" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> References</h1>
+<ul>
+<li>Blanchard, O. J., and Kahn, C. M. (1980). The solution of linear difference models under rational expectations. <em>Econometrica</em>, 48(5), 1305-1311.</li>
+<li>Hansen, G. D. (1985). Indivisible labor and the business cycle. <em>Journal of Monetary Economics</em>, 16(3), 309-327.</li>
+<li>King, R. G., Plosser, C. I., and Rebelo, S. T. (1988). Production, growth and business cycles: I. The basic neoclassical model. <em>Journal of Monetary Economics</em>, 21(2-3), 195-232.</li>
+<li>Klein, P. (2000). Using the generalized Schur form to solve a multivariate linear rational expectations model. <em>Journal of Economic Dynamics and Control</em>, 24(10), 1405-1423.</li>
+<li>Kydland, F. E., and Prescott, E. C. (1982). Time to build and aggregate fluctuations. <em>Econometrica</em>, 50(6), 1345-1370.</li>
+<li>Uhlig, H. (1999). A toolkit for analysing nonlinear dynamic stochastic models easily. In R. Marimon and A. Scott (Eds.), <em>Computational Methods for the Study of Dynamic Economies</em> (pp.&nbsp;30-61). Oxford University Press.</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/miguel-arias-sv\.github\.io\/rbc-model-r\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "A real business cycle model, solved by hand in R"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Log-linearization, the method of undetermined coefficients, impulse responses and second moments, in base R"</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Miguel Arias Rodas"</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="an">date-format:</span><span class="co"> long</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup}</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(<span class="st">"R"</span>, <span class="st">"rbc.R"</span>))</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">comment =</span> <span class="st">""</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(x, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>::: {.callout-note appearance="simple"}</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## What this is</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>An exercise from my graduate coursework in Economics. It takes the textbook real business cycle (RBC) model,</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>log-linearizes it by hand, and solves it with the **method of undetermined coefficients**: guess that today's</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>choices are linear in the state, substitute, and match coefficients. Everything runs in **base R, with no</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>packages**. A second, independent method (Blanchard and Kahn, 1980) gives the same answer to 15 digits, and the</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>page <span class="co">[</span><span class="ot">R vs MATLAB/Dynare</span><span class="co">](r-vs-dynare.qmd)</span> shows how each step maps to the usual Dynare workflow.</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>Open the code under any result with **Show the R code**. All the functions are in</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">`R/rbc.R`</span><span class="co">](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/R/rbc.R)</span>.</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="fu"># The model</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>A representative household chooses consumption $C_t$, hours $N_t$ and saving to maximize</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>E_0\sum_{t=0}^{\infty}\beta^t\left<span class="sc">\{</span>\frac{C_t^{1-\sigma}}{1-\sigma}-\frac{N_t^{1+\varphi}}{1+\varphi}\right<span class="sc">\}</span>.</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>A firm produces with capital installed last period, $Y_t = A_tK_{t-1}^{\alpha}N_t^{1-\alpha}$, and capital accumulates as</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>$K_t = I_t + (1-\delta)K_{t-1}$. Technology follows $A_t = A_{t-1}^{\rho}e^{\varepsilon_t}$, that is</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>$\log A_t = \rho\log A_{t-1}+\varepsilon_t$ with $\varepsilon_t \sim \text{i.i.d. } N(0,\sigma_\varepsilon^2)$.</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>The competitive equilibrium is a path of $(Y_t, C_t, K_t, N_t, A_t, I_t)$ that solves six equations:</span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>(1-\alpha)A_tK_{t-1}^{\alpha}N_t^{-\alpha} &amp;= C_t^{\sigma}N_t^{\varphi} &amp;&amp;\text{① labour market}<span class="sc">\\</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>E_t<span class="sc">\{</span>\alpha A_{t+1}K_t^{\alpha-1}N_{t+1}^{1-\alpha}<span class="sc">\}</span>+1-\delta &amp;= \tfrac{1}{\beta}E_t<span class="sc">\{</span>(C_{t+1}/C_t)^{\sigma}<span class="sc">\}</span> &amp;&amp;\text{② Euler equation}<span class="sc">\\</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>Y_t &amp;= C_t + K_t-(1-\delta)K_{t-1} &amp;&amp;\text{③ goods market}<span class="sc">\\</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>Y_t &amp;= A_tK_{t-1}^{\alpha}N_t^{1-\alpha} &amp;&amp;\text{④ production}<span class="sc">\\</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>A_t &amp;= A_{t-1}^{\rho}e^{\varepsilon_t} &amp;&amp;\text{⑤ technology}<span class="sc">\\</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>I_t &amp;= K_t-(1-\delta)K_{t-1} &amp;&amp;\text{⑥ investment}</span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>The left side of ① is the marginal product of labour (the wage the firm pays). The right side is the household's</span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>marginal rate of substitution between leisure and consumption. ② says that one unit saved as capital (marginal</span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>product plus undepreciated capital) must be worth as much as the consumption given up. With no distortions, the</span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>same equations come out of the social planner's problem.</span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a><span class="fu"># Log-linearization</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a><span class="fu">## The idea</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>Write each variable as its steady state times a percentage gap. With $x_t \equiv \log(X_t/X_*)$,</span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>X_t = X_*\frac{X_t}{X_*} = X_*\,e^{\log(X_t/X_*)} = X_*\,e^{x_t}.</span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>$x_t$ is (approximately) the **percent deviation** of $X_t$ from its steady state: $x_t = \log\big(1+\tfrac{X_t-X_*}{X_*}\big)\approx \tfrac{X_t-X_*}{X_*}$.</span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>A first-order Taylor expansion around $x_t = 0$ gives $e^{x_t}\approx e^0 + e^0(x_t-0) = 1+x_t$. Everything else</span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>follows from a few patterns:</span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Expression <span class="pp">|</span> First-order approximation <span class="pp">|</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $X_t = X_*e^{x_t}$ | $X_*(1+x_t)$ <span class="pp">|</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $X_t^{a}=X_*^{a}e^{a x_t}$ | $X_*^{a}(1+a x_t)$ <span class="pp">|</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $X_tY_t$ <span class="pp">|</span> $X_*Y_*(1+x_t+y_t)$ <span class="pp">|</span></span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $X_t + Y_t$ <span class="pp">|</span> $X_*(1+x_t)+Y_*(1+y_t)$ <span class="pp">|</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>Products of two small deviations, such as $x_ty_t$, are of second order and are dropped.</span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Equation by equation</span></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>**⑤ Technology.** Take logs: $\log A_t=\rho\log A_{t-1}+\varepsilon_t$. In the steady state $\log A_*=\rho\log A_*$, so</span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>$A_*=1$. Subtract the two:</span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>a_t = \rho a_{t-1}+\varepsilon_t .</span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>**④ Production.** $Y_*(1+y_t) = A_*(1+a_t)\,K_*^{\alpha}(1+\alpha k_{t-1})\,N_*^{1-\alpha}(1+(1-\alpha)n_t)$. The steady</span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>state $Y_*=A_*K_*^{\alpha}N_*^{1-\alpha}$ cancels; multiply out and drop the products of deviations:</span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a>y_t = a_t+\alpha k_{t-1}+(1-\alpha)n_t .</span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>**① Labour market.** The same steps on both sides:</span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a>a_t+\alpha k_{t-1}-\alpha n_t = \sigma c_t+\varphi n_t .</span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>**③ Goods market.** $C_*(1+c_t)=Y_*(1+y_t)-K_*(1+k_t)+(1-\delta)K_*(1+k_{t-1})$. The steady state</span>
+<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>$C_*=Y_*-\delta K_*$ cancels the constants; divide by $C_*$:</span>
+<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>c_t = \frac{Y_*}{C_*}y_t-\frac{K_*}{C_*}k_t+(1-\delta)\frac{K_*}{C_*}k_{t-1}.</span>
+<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-103"><a href="#cb13-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-104"><a href="#cb13-104" aria-hidden="true" tabindex="-1"></a>**② Euler equation.** The left side is the gross return on capital, $\alpha\frac{Y_{t+1}}{K_t}+1-\delta$. In the</span>
+<span id="cb13-105"><a href="#cb13-105" aria-hidden="true" tabindex="-1"></a>steady state it equals $1/\beta$, so its capital-income part is $\alpha\frac{Y_*}{K_*}=\frac1\beta-(1-\delta)$. A</span>
+<span id="cb13-106"><a href="#cb13-106" aria-hidden="true" tabindex="-1"></a>1% rise in $Y_{t+1}/K_t$ raises the gross return by $\alpha\frac{Y_*}{K_*}$ percentage points, which is a share</span>
+<span id="cb13-107"><a href="#cb13-107" aria-hidden="true" tabindex="-1"></a>$\psi=\frac{\alpha Y_*/K_*}{1/\beta}=1-\beta(1-\delta)$ of the return itself. The right side moves by</span>
+<span id="cb13-108"><a href="#cb13-108" aria-hidden="true" tabindex="-1"></a>$\sigma(c_{t+1}-c_t)$. Using ④ one period ahead for $y_{t+1}-k_t$:</span>
+<span id="cb13-109"><a href="#cb13-109" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-110"><a href="#cb13-110" aria-hidden="true" tabindex="-1"></a>0 = E_t\big<span class="sc">\{</span>\sigma(c_t-c_{t+1})+\psi\,<span class="co">[</span><span class="ot">\,a_{t+1}-(1-\alpha)k_t+(1-\alpha)n_{t+1}\,</span><span class="co">]</span>\big<span class="sc">\}</span>,\qquad \psi = 1-\beta(1-\delta).</span>
+<span id="cb13-111"><a href="#cb13-111" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>With quarterly depreciation, $\psi$ is small (about 0.04): only the marginal product part of the return moves, not</span>
+<span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a>the undepreciated capital. A common shortcut drops $\psi$ (sets it to 1); the <span class="co">[</span><span class="ot">appendix</span><span class="co">](#appendix-what-the-factor-psi-does)</span> shows why that matters.</span>
+<span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a>**⑥ Investment.** $K_*k_t = I_*i_t+(1-\delta)K_*k_{t-1}$ with $I_*=\delta K_*$:</span>
+<span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a>i_t = \tfrac{1}{\delta}\big<span class="co">[</span><span class="ot">k_t-(1-\delta)k_{t-1}\big</span><span class="co">]</span>.</span>
+<span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-119"><a href="#cb13-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-120"><a href="#cb13-120" aria-hidden="true" tabindex="-1"></a><span class="fu"># Calibration and steady state</span></span>
+<span id="cb13-121"><a href="#cb13-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-122"><a href="#cb13-122" aria-hidden="true" tabindex="-1"></a>Parameters are chosen in three steps: values from other studies ($\sigma, \beta, \delta, \varphi, \alpha$); values that</span>
+<span id="cb13-123"><a href="#cb13-123" aria-hidden="true" tabindex="-1"></a>match long-run averages in the data (the steady-state ratios below); and the technology process ($\rho$, $\sigma_\varepsilon^2$),</span>
+<span id="cb13-124"><a href="#cb13-124" aria-hidden="true" tabindex="-1"></a>chosen to match second moments. The model is quarterly. Two calibrations are kept: **A** is the baseline, **B**</span>
+<span id="cb13-125"><a href="#cb13-125" aria-hidden="true" tabindex="-1"></a>changes the labour-supply curvature and the shock variance.</span>
+<span id="cb13-126"><a href="#cb13-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-127"><a href="#cb13-127" aria-hidden="true" tabindex="-1"></a><span class="in">```{r calibration}</span></span>
+<span id="cb13-128"><a href="#cb13-128" aria-hidden="true" tabindex="-1"></a>pA <span class="ot">&lt;-</span> <span class="fu">rbc_params</span>(<span class="st">"A"</span>); pB <span class="ot">&lt;-</span> <span class="fu">rbc_params</span>(<span class="st">"B"</span>)</span>
+<span id="cb13-129"><a href="#cb13-129" aria-hidden="true" tabindex="-1"></a>show <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sigma"</span>, <span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"delta"</span>, <span class="st">"varphi"</span>, <span class="st">"rho"</span>, <span class="st">"var_eps"</span>)</span>
+<span id="cb13-130"><a href="#cb13-130" aria-hidden="true" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Parameter =</span> <span class="fu">c</span>(<span class="st">"$</span><span class="sc">\\</span><span class="st">sigma$ (inverse elasticity of substitution)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">alpha$ (capital share)"</span>,</span>
+<span id="cb13-131"><a href="#cb13-131" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">beta$ (discount factor)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">delta$ (depreciation, quarterly)"</span>,</span>
+<span id="cb13-132"><a href="#cb13-132" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">varphi$ (inverse Frisch elasticity)"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">rho$ (persistence of technology)"</span>,</span>
+<span id="cb13-133"><a href="#cb13-133" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"$</span><span class="sc">\\</span><span class="st">sigma_</span><span class="sc">\\</span><span class="st">varepsilon^2$ (variance of the shock)"</span>),</span>
+<span id="cb13-134"><a href="#cb13-134" aria-hidden="true" tabindex="-1"></a>                  <span class="at">A =</span> <span class="fu">unlist</span>(pA[show]), <span class="at">B =</span> <span class="fu">unlist</span>(pB[show]), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
+<span id="cb13-135"><a href="#cb13-135" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(cal, <span class="at">caption =</span> <span class="st">"Calibration"</span>)</span>
+<span id="cb13-136"><a href="#cb13-136" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-137"><a href="#cb13-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-138"><a href="#cb13-138" aria-hidden="true" tabindex="-1"></a>The steady state follows from ② and ③ with $A_*=1$:</span>
+<span id="cb13-139"><a href="#cb13-139" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-140"><a href="#cb13-140" aria-hidden="true" tabindex="-1"></a>\frac{K_*}{N_*}=\left(\frac{\alpha}{1/\beta-(1-\delta)}\right)^{\frac{1}{1-\alpha}},\qquad</span>
+<span id="cb13-141"><a href="#cb13-141" aria-hidden="true" tabindex="-1"></a>\frac{Y_*}{K_*}=\left(\frac{K_*}{N_*}\right)^{\alpha-1},\qquad</span>
+<span id="cb13-142"><a href="#cb13-142" aria-hidden="true" tabindex="-1"></a>\frac{C_*}{K_*}=\frac{Y_*}{K_*}-\delta .</span>
+<span id="cb13-143"><a href="#cb13-143" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-144"><a href="#cb13-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-145"><a href="#cb13-145" aria-hidden="true" tabindex="-1"></a><span class="in">```{r steady-state}</span></span>
+<span id="cb13-146"><a href="#cb13-146" aria-hidden="true" tabindex="-1"></a>ssA <span class="ot">&lt;-</span> <span class="fu">rbc_steady_state</span>(pA)</span>
+<span id="cb13-147"><a href="#cb13-147" aria-hidden="true" tabindex="-1"></a>ss_tab <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Ratio =</span> <span class="fu">c</span>(<span class="st">"$K_*/N_*$"</span>, <span class="st">"$Y_*/K_*$ (quarterly)"</span>, <span class="st">"$C_*/Y_*$"</span>, <span class="st">"$I_*/Y_*$"</span>, <span class="st">"$</span><span class="sc">\\</span><span class="st">psi = 1-</span><span class="sc">\\</span><span class="st">beta(1-</span><span class="sc">\\</span><span class="st">delta)$"</span>),</span>
+<span id="cb13-148"><a href="#cb13-148" aria-hidden="true" tabindex="-1"></a>                     <span class="at">Value =</span> <span class="fu">c</span>(ssA<span class="sc">$</span>KN, ssA<span class="sc">$</span>YK, ssA<span class="sc">$</span>CY, ssA<span class="sc">$</span>IY, ssA<span class="sc">$</span>psi))</span>
+<span id="cb13-149"><a href="#cb13-149" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(ss_tab, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">caption =</span> <span class="st">"Steady-state ratios (they do not depend on $</span><span class="sc">\\</span><span class="st">sigma$ or $</span><span class="sc">\\</span><span class="st">varphi$)"</span>)</span>
+<span id="cb13-150"><a href="#cb13-150" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-151"><a href="#cb13-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-152"><a href="#cb13-152" aria-hidden="true" tabindex="-1"></a>Consumption is <span class="in">`r round(100 * ssA$CY)`</span>% of output and investment <span class="in">`r round(100 * ssA$IY)`</span>%. The capital stock is</span>
+<span id="cb13-153"><a href="#cb13-153" aria-hidden="true" tabindex="-1"></a><span class="in">`r fmt(1 / ssA$YK / 4, 1)`</span> years of output.</span>
+<span id="cb13-154"><a href="#cb13-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-155"><a href="#cb13-155" aria-hidden="true" tabindex="-1"></a><span class="fu"># Solving the model by undetermined coefficients</span></span>
+<span id="cb13-156"><a href="#cb13-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-157"><a href="#cb13-157" aria-hidden="true" tabindex="-1"></a><span class="fu">## Warm-up: one equation</span></span>
+<span id="cb13-158"><a href="#cb13-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-159"><a href="#cb13-159" aria-hidden="true" tabindex="-1"></a>Take $y_t=\lambda x_t+\beta E_t<span class="sc">\{</span>y_{t+1}<span class="sc">\}</span>$ with an exogenous $x_t=\rho x_{t-1}+\varepsilon_t$. Guess that $y_t$ is</span>
+<span id="cb13-160"><a href="#cb13-160" aria-hidden="true" tabindex="-1"></a>linear in what is known today, $y_t=\Gamma_0x_t+\Gamma_1\varepsilon_t$. Then $E_t<span class="sc">\{</span>y_{t+1}<span class="sc">\}</span>=\Gamma_0\rho x_t$, and</span>
+<span id="cb13-161"><a href="#cb13-161" aria-hidden="true" tabindex="-1"></a>substituting the guess:</span>
+<span id="cb13-162"><a href="#cb13-162" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-163"><a href="#cb13-163" aria-hidden="true" tabindex="-1"></a>\Gamma_0x_t+\Gamma_1\varepsilon_t=\lambda x_t+\beta\Gamma_0\rho x_t .</span>
+<span id="cb13-164"><a href="#cb13-164" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-165"><a href="#cb13-165" aria-hidden="true" tabindex="-1"></a>This must hold for **every** $x_t$ and $\varepsilon_t$, so the coefficients on each side must match:</span>
+<span id="cb13-166"><a href="#cb13-166" aria-hidden="true" tabindex="-1"></a>$\Gamma_1=0$ and $\Gamma_0=\lambda+\beta\rho\Gamma_0$, that is $\Gamma_0=\frac{\lambda}{1-\beta\rho}$. The RBC model</span>
+<span id="cb13-167"><a href="#cb13-167" aria-hidden="true" tabindex="-1"></a>works the same way, with a few more equations.</span>
+<span id="cb13-168"><a href="#cb13-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-169"><a href="#cb13-169" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 1: the state and the guess</span></span>
+<span id="cb13-170"><a href="#cb13-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-171"><a href="#cb13-171" aria-hidden="true" tabindex="-1"></a>At the start of period $t$, two things are given: the capital installed last period, $k_{t-1}$, and today's</span>
+<span id="cb13-172"><a href="#cb13-172" aria-hidden="true" tabindex="-1"></a>technology, $a_t$. They are the **state**. Everything chosen today is a function of them, and with a linear model the</span>
+<span id="cb13-173"><a href="#cb13-173" aria-hidden="true" tabindex="-1"></a>function is linear:</span>
+<span id="cb13-174"><a href="#cb13-174" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-175"><a href="#cb13-175" aria-hidden="true" tabindex="-1"></a>k_t = P_{kk}\,k_{t-1}+P_{ka}\,a_t,\qquad c_t = P_{ck}\,k_{t-1}+P_{ca}\,a_t .</span>
+<span id="cb13-176"><a href="#cb13-176" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-177"><a href="#cb13-177" aria-hidden="true" tabindex="-1"></a>The four $P$'s are the undetermined coefficients. Labour and output follow from ① and ④:</span>
+<span id="cb13-178"><a href="#cb13-178" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-179"><a href="#cb13-179" aria-hidden="true" tabindex="-1"></a>n_t = \frac{a_t+\alpha k_{t-1}-\sigma c_t}{\alpha+\varphi},\qquad</span>
+<span id="cb13-180"><a href="#cb13-180" aria-hidden="true" tabindex="-1"></a>y_t = d_k k_{t-1}+d_a a_t+d_c c_t,</span>
+<span id="cb13-181"><a href="#cb13-181" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-182"><a href="#cb13-182" aria-hidden="true" tabindex="-1"></a>with $d_k=\alpha+\frac{(1-\alpha)\alpha}{\alpha+\varphi}$, $d_a=1+\frac{1-\alpha}{\alpha+\varphi}$, $d_c=-\frac{(1-\alpha)\sigma}{\alpha+\varphi}$.</span>
+<span id="cb13-183"><a href="#cb13-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-184"><a href="#cb13-184" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 2: the capital coefficients (a quadratic)</span></span>
+<span id="cb13-185"><a href="#cb13-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-186"><a href="#cb13-186" aria-hidden="true" tabindex="-1"></a>Put the guess into ③ and keep the terms in $k_{t-1}$. They must cancel for any $k_{t-1}$:</span>
+<span id="cb13-187"><a href="#cb13-187" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-188"><a href="#cb13-188" aria-hidden="true" tabindex="-1"></a>\frac{K_*}{C_*}P_{kk}=\frac{Y_*}{C_*}(d_k+d_cP_{ck})+(1-\delta)\frac{K_*}{C_*}-P_{ck}</span>
+<span id="cb13-189"><a href="#cb13-189" aria-hidden="true" tabindex="-1"></a>\quad\Longrightarrow\quad P_{kk}=a_0+a_1P_{ck}.</span>
+<span id="cb13-190"><a href="#cb13-190" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-191"><a href="#cb13-191" aria-hidden="true" tabindex="-1"></a>In ②, next period's values are $E_tc_{t+1}=P_{ck}k_t+P_{ca}\rho a_t$ and $E_ta_{t+1}=\rho a_t$, where</span>
+<span id="cb13-192"><a href="#cb13-192" aria-hidden="true" tabindex="-1"></a>$k_t=P_{kk}k_{t-1}+P_{ka}a_t$. The $k_{t-1}$ terms of ② give</span>
+<span id="cb13-193"><a href="#cb13-193" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-194"><a href="#cb13-194" aria-hidden="true" tabindex="-1"></a>\sigma P_{ck}-s\,P_{ck}P_{kk}-m\,P_{kk}=0,\qquad</span>
+<span id="cb13-195"><a href="#cb13-195" aria-hidden="true" tabindex="-1"></a>s=\sigma\Big(1+\frac{\psi(1-\alpha)}{\alpha+\varphi}\Big),\quad m=\frac{\psi(1-\alpha)\varphi}{\alpha+\varphi}.</span>
+<span id="cb13-196"><a href="#cb13-196" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-197"><a href="#cb13-197" aria-hidden="true" tabindex="-1"></a>Substituting $P_{kk}=a_0+a_1P_{ck}$ leaves a quadratic in $P_{ck}$, so there are two candidate solutions.</span>
+<span id="cb13-198"><a href="#cb13-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-199"><a href="#cb13-199" aria-hidden="true" tabindex="-1"></a><span class="in">```{r roots}</span></span>
+<span id="cb13-200"><a href="#cb13-200" aria-hidden="true" tabindex="-1"></a>solA <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(pA)</span>
+<span id="cb13-201"><a href="#cb13-201" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(solA<span class="sc">$</span>roots, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"root $P_{ck}$"</span>, <span class="st">"implied $P_{kk}$"</span>, <span class="st">"stable?"</span>),</span>
+<span id="cb13-202"><a href="#cb13-202" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"The two roots of the quadratic (calibration A)"</span>)</span>
+<span id="cb13-203"><a href="#cb13-203" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-204"><a href="#cb13-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-205"><a href="#cb13-205" aria-hidden="true" tabindex="-1"></a>One root makes capital grow without bound ($|P_{kk}|&gt;1$), which violates the household's transversality condition.</span>
+<span id="cb13-206"><a href="#cb13-206" aria-hidden="true" tabindex="-1"></a>The other is stable. Exactly one stable root for one predetermined variable ($k$) is the **Blanchard-Kahn</span>
+<span id="cb13-207"><a href="#cb13-207" aria-hidden="true" tabindex="-1"></a>condition**: the solution exists and is unique.</span>
+<span id="cb13-208"><a href="#cb13-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-209"><a href="#cb13-209" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 3: the technology coefficients (two linear equations)</span></span>
+<span id="cb13-210"><a href="#cb13-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-211"><a href="#cb13-211" aria-hidden="true" tabindex="-1"></a>With $P_{ck}$ known, the $a_t$ terms of ③ and ② are linear in $(P_{ca},P_{ka})$:</span>
+<span id="cb13-212"><a href="#cb13-212" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-213"><a href="#cb13-213" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb13-214"><a href="#cb13-214" aria-hidden="true" tabindex="-1"></a>\Big(\frac{Y_*}{C_*}d_c-1\Big)P_{ca}-\frac{K_*}{C_*}P_{ka} &amp;= -\frac{Y_*}{C_*}d_a<span class="sc">\\</span></span>
+<span id="cb13-215"><a href="#cb13-215" aria-hidden="true" tabindex="-1"></a>\Big<span class="co">[</span><span class="ot">\sigma(1-\rho)-\frac{\psi(1-\alpha)\sigma\rho}{\alpha+\varphi}\Big</span><span class="co">]</span>P_{ca}</span>
+<span id="cb13-216"><a href="#cb13-216" aria-hidden="true" tabindex="-1"></a>+\Big<span class="co">[</span><span class="ot">-\sigma P_{ck}-\psi(1-\alpha)+\frac{\psi(1-\alpha)(\alpha-\sigma P_{ck})}{\alpha+\varphi}\Big</span><span class="co">]</span>P_{ka}</span>
+<span id="cb13-217"><a href="#cb13-217" aria-hidden="true" tabindex="-1"></a>&amp;= -\psi\rho\Big(1+\frac{1-\alpha}{\alpha+\varphi}\Big)</span>
+<span id="cb13-218"><a href="#cb13-218" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb13-219"><a href="#cb13-219" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-220"><a href="#cb13-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-221"><a href="#cb13-221" aria-hidden="true" tabindex="-1"></a><span class="fu">## The solution</span></span>
+<span id="cb13-222"><a href="#cb13-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-223"><a href="#cb13-223" aria-hidden="true" tabindex="-1"></a><span class="in">```{r decision-rules}</span></span>
+<span id="cb13-224"><a href="#cb13-224" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(solA<span class="sc">$</span>H, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"on $k_{t-1}$"</span>, <span class="st">"on $a_t$"</span>),</span>
+<span id="cb13-225"><a href="#cb13-225" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Decision rules, calibration A: each variable as a function of the state"</span>)</span>
+<span id="cb13-226"><a href="#cb13-226" aria-hidden="true" tabindex="-1"></a>solBK <span class="ot">&lt;-</span> <span class="fu">rbc_solve_bk</span>(pA)</span>
+<span id="cb13-227"><a href="#cb13-227" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"Largest difference from the Blanchard-Kahn eigenvalue method: %.1e</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">max</span>(<span class="fu">abs</span>(solA<span class="sc">$</span>H <span class="sc">-</span> solBK<span class="sc">$</span>H))))</span>
+<span id="cb13-228"><a href="#cb13-228" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-229"><a href="#cb13-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-230"><a href="#cb13-230" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-231"><a href="#cb13-231" aria-hidden="true" tabindex="-1"></a>k_t = <span class="in">`r fmt(solA$H["k",1],3)`</span>\,k_{t-1}+<span class="in">`r fmt(solA$H["k",2],3)`</span>\,a_t,\qquad</span>
+<span id="cb13-232"><a href="#cb13-232" aria-hidden="true" tabindex="-1"></a>c_t = <span class="in">`r fmt(solA$H["c",1],3)`</span>\,k_{t-1}+<span class="in">`r fmt(solA$H["c",2],3)`</span>\,a_t .</span>
+<span id="cb13-233"><a href="#cb13-233" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb13-234"><a href="#cb13-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-235"><a href="#cb13-235" aria-hidden="true" tabindex="-1"></a>The <span class="co">[</span><span class="ot">automated checks</span><span class="co">](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/tests/run_checks.R)</span> confirm that these</span>
+<span id="cb13-236"><a href="#cb13-236" aria-hidden="true" tabindex="-1"></a>rules satisfy every equation of the log-linear model, that the Blanchard-Kahn method agrees on 200 random</span>
+<span id="cb13-237"><a href="#cb13-237" aria-hidden="true" tabindex="-1"></a>parameter draws, and that a case with a known closed-form solution ($\sigma=1$, $\varphi=0$, $\delta=1$) comes out</span>
+<span id="cb13-238"><a href="#cb13-238" aria-hidden="true" tabindex="-1"></a>exactly.</span>
+<span id="cb13-239"><a href="#cb13-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-240"><a href="#cb13-240" aria-hidden="true" tabindex="-1"></a><span class="fu"># Impulse responses</span></span>
+<span id="cb13-241"><a href="#cb13-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-242"><a href="#cb13-242" aria-hidden="true" tabindex="-1"></a>A one-time 1% technology shock at $t=0$ ($\varepsilon_0=0.01$, then $\varepsilon_t=0$), so $a_t=\rho^t\varepsilon_0$.</span>
+<span id="cb13-243"><a href="#cb13-243" aria-hidden="true" tabindex="-1"></a>The state evolves as $(k_t,a_{t+1})' = F\,(k_{t-1},a_t)'$ with $F=\begin{pmatrix}P_{kk}&amp;P_{ka}<span class="sc">\\</span>0&amp;\rho\end{pmatrix}$,</span>
+<span id="cb13-244"><a href="#cb13-244" aria-hidden="true" tabindex="-1"></a>and each variable is its row of the decision rules times the state.</span>
+<span id="cb13-245"><a href="#cb13-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-246"><a href="#cb13-246" aria-hidden="true" tabindex="-1"></a><span class="in">```{r irf}</span></span>
+<span id="cb13-247"><a href="#cb13-247" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Responses to a one-time 1% technology shock, calibration A (percent deviation from steady state)"</span></span>
+<span id="cb13-248"><a href="#cb13-248" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb13-249"><a href="#cb13-249" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb13-250"><a href="#cb13-250" aria-hidden="true" tabindex="-1"></a>irfA <span class="ot">&lt;-</span> <span class="fu">rbc_irf</span>(solA, <span class="at">shock =</span> <span class="fl">0.01</span>, <span class="at">horizon =</span> <span class="dv">40</span>)</span>
+<span id="cb13-251"><a href="#cb13-251" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA)</span>
+<span id="cb13-252"><a href="#cb13-252" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-253"><a href="#cb13-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-254"><a href="#cb13-254" aria-hidden="true" tabindex="-1"></a><span class="in">```{r irf-facts}</span></span>
+<span id="cb13-255"><a href="#cb13-255" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb13-256"><a href="#cb13-256" aria-hidden="true" tabindex="-1"></a>peak <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">which.max</span>(x) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb13-257"><a href="#cb13-257" aria-hidden="true" tabindex="-1"></a>n_neg <span class="ot">&lt;-</span> <span class="fu">which</span>(irfA<span class="sc">$</span>n <span class="sc">&lt;</span> <span class="dv">0</span>)[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb13-258"><a href="#cb13-258" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-259"><a href="#cb13-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-260"><a href="#cb13-260" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**On impact**, output rises <span class="in">`r fmt(irfA$y[1])`</span>%, more than the shock itself, because hours also rise (<span class="in">`r fmt(irfA$n[1])`</span>%).</span>
+<span id="cb13-261"><a href="#cb13-261" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Investment** jumps <span class="in">`r fmt(irfA$i[1])`</span>%, about <span class="in">`r fmt(irfA$i[1] / irfA$y[1], 1)`</span> times as much as output.</span>
+<span id="cb13-262"><a href="#cb13-262" aria-hidden="true" tabindex="-1"></a>  **Consumption** rises only <span class="in">`r fmt(irfA$c[1])`</span>%.</span>
+<span id="cb13-263"><a href="#cb13-263" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hump shapes.** Capital builds up slowly and peaks after about <span class="in">`r peak(irfA$k)`</span> quarters. Consumption keeps</span>
+<span id="cb13-264"><a href="#cb13-264" aria-hidden="true" tabindex="-1"></a>  rising for a while too and peaks after about <span class="in">`r peak(irfA$c)`</span> quarters.</span>
+<span id="cb13-265"><a href="#cb13-265" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Hours** fall below their steady state after about <span class="in">`r n_neg`</span> quarters: households are richer, technology has</span>
+<span id="cb13-266"><a href="#cb13-266" aria-hidden="true" tabindex="-1"></a>  faded, and they take more leisure.</span>
+<span id="cb13-267"><a href="#cb13-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-268"><a href="#cb13-268" aria-hidden="true" tabindex="-1"></a><span class="fu"># Second moments</span></span>
+<span id="cb13-269"><a href="#cb13-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-270"><a href="#cb13-270" aria-hidden="true" tabindex="-1"></a>**Unconditional moments** are computed exactly from the solution, with no simulation: the variance of the state</span>
+<span id="cb13-271"><a href="#cb13-271" aria-hidden="true" tabindex="-1"></a>solves $\Sigma=F\Sigma F'+Q$, where $Q$ holds $\sigma_\varepsilon^2$ in the technology position; then</span>
+<span id="cb13-272"><a href="#cb13-272" aria-hidden="true" tabindex="-1"></a>$\operatorname{Var}(x)=h\Sigma h'$ and $\operatorname{Cov}(x_t,x_{t-1})=hF\Sigma h'$ for each row $h$ of the decision rules.</span>
+<span id="cb13-273"><a href="#cb13-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-274"><a href="#cb13-274" aria-hidden="true" tabindex="-1"></a><span class="in">```{r moments-unconditional}</span></span>
+<span id="cb13-275"><a href="#cb13-275" aria-hidden="true" tabindex="-1"></a>mA <span class="ot">&lt;-</span> <span class="fu">rbc_moments</span>(solA)</span>
+<span id="cb13-276"><a href="#cb13-276" aria-hidden="true" tabindex="-1"></a>lab <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Variable"</span>, <span class="st">"Std. dev. (%)"</span>, <span class="st">"Relative to $y$"</span>, <span class="st">"First-order autocorr."</span>, <span class="st">"Corr. with $y$"</span>)</span>
+<span id="cb13-277"><a href="#cb13-277" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(mA, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">col.names =</span> lab,</span>
+<span id="cb13-278"><a href="#cb13-278" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Unconditional moments of the log deviations, calibration A"</span>)</span>
+<span id="cb13-279"><a href="#cb13-279" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-280"><a href="#cb13-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-281"><a href="#cb13-281" aria-hidden="true" tabindex="-1"></a>Business-cycle studies often report moments of **HP-filtered** simulated data instead, which removes the slow-moving</span>
+<span id="cb13-282"><a href="#cb13-282" aria-hidden="true" tabindex="-1"></a>part of each series (Kydland and Prescott, 1982; Hansen, 1985). For comparison:</span>
+<span id="cb13-283"><a href="#cb13-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-284"><a href="#cb13-284" aria-hidden="true" tabindex="-1"></a><span class="in">```{r moments-hp}</span></span>
+<span id="cb13-285"><a href="#cb13-285" aria-hidden="true" tabindex="-1"></a>hpA <span class="ot">&lt;-</span> <span class="fu">rbc_hp_moments</span>(solA, <span class="at">n_obs =</span> <span class="dv">200</span>, <span class="at">n_rep =</span> <span class="dv">200</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb13-286"><a href="#cb13-286" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(hpA, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">col.names =</span> lab,</span>
+<span id="cb13-287"><a href="#cb13-287" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"HP-filtered moments (lambda = 1600), mean over 200 simulated samples of 200 quarters, calibration A"</span>)</span>
+<span id="cb13-288"><a href="#cb13-288" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-289"><a href="#cb13-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-290"><a href="#cb13-290" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb13-291"><a href="#cb13-291" aria-hidden="true" tabindex="-1"></a><span class="fu">## Levels versus ratios</span></span>
+<span id="cb13-292"><a href="#cb13-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-293"><a href="#cb13-293" aria-hidden="true" tabindex="-1"></a>Standard deviations scale one-for-one with the shock's standard deviation $\sigma_\varepsilon$; relative standard</span>
+<span id="cb13-294"><a href="#cb13-294" aria-hidden="true" tabindex="-1"></a>deviations, autocorrelations and correlations do not depend on it at all. With $\sigma_\varepsilon^2=<span class="in">`r pA$var_eps`</span>$,</span>
+<span id="cb13-295"><a href="#cb13-295" aria-hidden="true" tabindex="-1"></a>$\sigma_\varepsilon=<span class="in">`r fmt(sqrt(pA$var_eps), 3)`</span>$ and output's unconditional standard deviation is</span>
+<span id="cb13-296"><a href="#cb13-296" aria-hidden="true" tabindex="-1"></a><span class="in">`r fmt(mA$sd_pct[4], 1)`</span>%. With $\sigma_\varepsilon=0.0072$, a common estimate for US data, it would be</span>
+<span id="cb13-297"><a href="#cb13-297" aria-hidden="true" tabindex="-1"></a><span class="in">`r fmt(mA$sd_pct[4] * 0.0072 / sqrt(pA$var_eps), 2)`</span>%.</span>
+<span id="cb13-298"><a href="#cb13-298" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb13-299"><a href="#cb13-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-300"><a href="#cb13-300" aria-hidden="true" tabindex="-1"></a><span class="fu"># What a technology shock does to the business cycle</span></span>
+<span id="cb13-301"><a href="#cb13-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-302"><a href="#cb13-302" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Impulse.** A positive shock raises the marginal products of labour and capital. Wages and the return to capital</span>
+<span id="cb13-303"><a href="#cb13-303" aria-hidden="true" tabindex="-1"></a>   rise, so households work more (the substitution effect dominates on impact) and output rises by more than the</span>
+<span id="cb13-304"><a href="#cb13-304" aria-hidden="true" tabindex="-1"></a>   shock.</span>
+<span id="cb13-305"><a href="#cb13-305" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Consumption smoothing.** The shock is temporary ($\rho=<span class="in">`r pA$rho`</span>$), so households save most of the extra</span>
+<span id="cb13-306"><a href="#cb13-306" aria-hidden="true" tabindex="-1"></a>   income. Investment absorbs the boom: it is <span class="in">`r fmt(mA$rel_to_y[5], 1)`</span> times as volatile as output, and</span>
+<span id="cb13-307"><a href="#cb13-307" aria-hidden="true" tabindex="-1"></a>   consumption <span class="in">`r fmt(mA$rel_to_y[2], 2)`</span> times. This ranking (investment &gt; output &gt; consumption) is what the data</span>
+<span id="cb13-308"><a href="#cb13-308" aria-hidden="true" tabindex="-1"></a>   show.</span>
+<span id="cb13-309"><a href="#cb13-309" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Propagation.** The extra investment builds capital, which keeps output above its steady state after technology</span>
+<span id="cb13-310"><a href="#cb13-310" aria-hidden="true" tabindex="-1"></a>   has faded. Output's first-order autocorrelation (<span class="in">`r fmt(mA$autocorr1[4])`</span>) is close to that of technology itself</span>
+<span id="cb13-311"><a href="#cb13-311" aria-hidden="true" tabindex="-1"></a>   ($\rho = <span class="in">`r pA$rho`</span>$): the model adds persistence through capital, but most of it comes from the shock.</span>
+<span id="cb13-312"><a href="#cb13-312" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Co-movement.** Consumption, hours and investment are all procyclical. In HP-filtered data their correlations with</span>
+<span id="cb13-313"><a href="#cb13-313" aria-hidden="true" tabindex="-1"></a>   output are <span class="in">`r fmt(hpA$corr_y[2])`</span>, <span class="in">`r fmt(hpA$corr_y[3])`</span> and <span class="in">`r fmt(hpA$corr_y[5])`</span>. One technology shock is</span>
+<span id="cb13-314"><a href="#cb13-314" aria-hidden="true" tabindex="-1"></a>   enough to produce a business cycle with the right broad shape.</span>
+<span id="cb13-315"><a href="#cb13-315" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Limits.** Hours are much smoother than output (<span class="in">`r fmt(hpA$rel_to_y[3])`</span> of its volatility after HP filtering,</span>
+<span id="cb13-316"><a href="#cb13-316" aria-hidden="true" tabindex="-1"></a>   close to 1 in US data), and correlations are close to 1 because there is only one shock. Hansen (1985) makes labour</span>
+<span id="cb13-317"><a href="#cb13-317" aria-hidden="true" tabindex="-1"></a>   supply much more elastic with indivisible labour (utility linear in hours, $\varphi=0$), which raises the volatility</span>
+<span id="cb13-318"><a href="#cb13-318" aria-hidden="true" tabindex="-1"></a>   of hours.</span>
+<span id="cb13-319"><a href="#cb13-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-320"><a href="#cb13-320" aria-hidden="true" tabindex="-1"></a><span class="fu"># Sensitivity: calibration B</span></span>
+<span id="cb13-321"><a href="#cb13-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-322"><a href="#cb13-322" aria-hidden="true" tabindex="-1"></a>Calibration B makes labour supply less elastic ($\varphi=5$ instead of 2) and changes the shock variance.</span>
+<span id="cb13-323"><a href="#cb13-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-324"><a href="#cb13-324" aria-hidden="true" tabindex="-1"></a><span class="in">```{r compare-b}</span></span>
+<span id="cb13-325"><a href="#cb13-325" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Responses to a 1% technology shock: calibration A (solid) and B (dashed)"</span></span>
+<span id="cb13-326"><a href="#cb13-326" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb13-327"><a href="#cb13-327" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb13-328"><a href="#cb13-328" aria-hidden="true" tabindex="-1"></a>solB <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(pB)</span>
+<span id="cb13-329"><a href="#cb13-329" aria-hidden="true" tabindex="-1"></a>irfB <span class="ot">&lt;-</span> <span class="fu">rbc_irf</span>(solB, <span class="at">shock =</span> <span class="fl">0.01</span>)</span>
+<span id="cb13-330"><a href="#cb13-330" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA, irfB, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"A: varphi = 2"</span>, <span class="st">"B: varphi = 5"</span>))</span>
+<span id="cb13-331"><a href="#cb13-331" aria-hidden="true" tabindex="-1"></a>mB <span class="ot">&lt;-</span> <span class="fu">rbc_moments</span>(solB)</span>
+<span id="cb13-332"><a href="#cb13-332" aria-hidden="true" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Variable =</span> mA<span class="sc">$</span>variable,</span>
+<span id="cb13-333"><a href="#cb13-333" aria-hidden="true" tabindex="-1"></a>                  <span class="st">`</span><span class="at">A rel. to y</span><span class="st">`</span> <span class="ot">=</span> mA<span class="sc">$</span>rel_to_y, <span class="st">`</span><span class="at">B rel. to y</span><span class="st">`</span> <span class="ot">=</span> mB<span class="sc">$</span>rel_to_y,</span>
+<span id="cb13-334"><a href="#cb13-334" aria-hidden="true" tabindex="-1"></a>                  <span class="st">`</span><span class="at">A corr. with y</span><span class="st">`</span> <span class="ot">=</span> mA<span class="sc">$</span>corr_y, <span class="st">`</span><span class="at">B corr. with y</span><span class="st">`</span> <span class="ot">=</span> mB<span class="sc">$</span>corr_y, <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-335"><a href="#cb13-335" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(cmp, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">caption =</span> <span class="st">"Unconditional moments relative to output: A and B"</span>)</span>
+<span id="cb13-336"><a href="#cb13-336" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-337"><a href="#cb13-337" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-338"><a href="#cb13-338" aria-hidden="true" tabindex="-1"></a>Hours respond about half as much (<span class="in">`r fmt(irfB$n[1])`</span>% on impact instead of <span class="in">`r fmt(irfA$n[1])`</span>%), so output and</span>
+<span id="cb13-339"><a href="#cb13-339" aria-hidden="true" tabindex="-1"></a>investment respond a little less. The qualitative story does not change. The different shock variance in B moves</span>
+<span id="cb13-340"><a href="#cb13-340" aria-hidden="true" tabindex="-1"></a>only the levels of the standard deviations, not the shapes or the ratios.</span>
+<span id="cb13-341"><a href="#cb13-341" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-342"><a href="#cb13-342" aria-hidden="true" tabindex="-1"></a><span class="fu"># Appendix: what the factor $\psi$ does {#appendix-what-the-factor-psi-does}</span></span>
+<span id="cb13-343"><a href="#cb13-343" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-344"><a href="#cb13-344" aria-hidden="true" tabindex="-1"></a>Setting $\psi=1$ in the Euler equation (the shortcut mentioned above) makes the return on capital about 26 times</span>
+<span id="cb13-345"><a href="#cb13-345" aria-hidden="true" tabindex="-1"></a>more sensitive to $y_{t+1}-k_t$ than it really is.</span>
+<span id="cb13-346"><a href="#cb13-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-347"><a href="#cb13-347" aria-hidden="true" tabindex="-1"></a><span class="in">```{r psi}</span></span>
+<span id="cb13-348"><a href="#cb13-348" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Calibration A with the exact Euler equation (solid) and with psi set to 1 (dashed)"</span></span>
+<span id="cb13-349"><a href="#cb13-349" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb13-350"><a href="#cb13-350" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb13-351"><a href="#cb13-351" aria-hidden="true" tabindex="-1"></a>sol1 <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(<span class="fu">rbc_params</span>(<span class="st">"A"</span>, <span class="at">euler_factor =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb13-352"><a href="#cb13-352" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(irfA, <span class="fu">rbc_irf</span>(sol1, <span class="at">shock =</span> <span class="fl">0.01</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"exact (psi = 0.038)"</span>, <span class="st">"psi = 1"</span>))</span>
+<span id="cb13-353"><a href="#cb13-353" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-354"><a href="#cb13-354" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-355"><a href="#cb13-355" aria-hidden="true" tabindex="-1"></a>With $\psi=1$, consumption **falls** on impact after a positive technology shock ($P_{ca}=<span class="in">`r fmt(sol1$H["c", 2], 3)`</span>$),</span>
+<span id="cb13-356"><a href="#cb13-356" aria-hidden="true" tabindex="-1"></a>and hours and investment overshoot: households react to a tiny change in the interest rate as if it were large. The</span>
+<span id="cb13-357"><a href="#cb13-357" aria-hidden="true" tabindex="-1"></a>exact first-order approximation, which Dynare also computes when it linearizes the nonlinear model, keeps $\psi$.</span>
+<span id="cb13-358"><a href="#cb13-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-359"><a href="#cb13-359" aria-hidden="true" tabindex="-1"></a><span class="fu"># References</span></span>
+<span id="cb13-360"><a href="#cb13-360" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-361"><a href="#cb13-361" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Blanchard, O. J., and Kahn, C. M. (1980). The solution of linear difference models under rational expectations. *Econometrica*, 48(5), 1305-1311.</span>
+<span id="cb13-362"><a href="#cb13-362" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Hansen, G. D. (1985). Indivisible labor and the business cycle. *Journal of Monetary Economics*, 16(3), 309-327.</span>
+<span id="cb13-363"><a href="#cb13-363" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>King, R. G., Plosser, C. I., and Rebelo, S. T. (1988). Production, growth and business cycles: I. The basic neoclassical model. *Journal of Monetary Economics*, 21(2-3), 195-232.</span>
+<span id="cb13-364"><a href="#cb13-364" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Klein, P. (2000). Using the generalized Schur form to solve a multivariate linear rational expectations model. *Journal of Economic Dynamics and Control*, 24(10), 1405-1423.</span>
+<span id="cb13-365"><a href="#cb13-365" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Kydland, F. E., and Prescott, E. C. (1982). Time to build and aggregate fluctuations. *Econometrica*, 50(6), 1345-1370.</span>
+<span id="cb13-366"><a href="#cb13-366" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Uhlig, H. (1999). A toolkit for analysing nonlinear dynamic stochastic models easily. In R. Marimon and A. Scott (Eds.), *Computational Methods for the Study of Dynamic Economies* (pp. 30-61). Oxford University Press.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Miguel Arias Rodas</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Code: MIT licence · Text and figures: CC BY 4.0</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

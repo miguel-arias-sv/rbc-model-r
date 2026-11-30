@@ -1,0 +1,49 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - r-vs-dynare.qmd
+    - run-it-yourself.qmd
+
+website:
+  title: "An RBC model, solved by hand in R"
+  description: "A log-linear real business cycle model, solved with the method of undetermined coefficients in base R, checked against a second method and set side by side with Dynare."
+  site-url: https://miguel-arias-sv.github.io/rbc-model-r/
+  repo-url: https://github.com/miguel-arias-sv/rbc-model-r
+  repo-actions: [source, issue]
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: The model and its solution
+      - href: r-vs-dynare.qmd
+        text: R vs MATLAB/Dynare
+      - href: run-it-yourself.qmd
+        text: Run it yourself
+    right:
+      - icon: github
+        href: https://github.com/miguel-arias-sv/rbc-model-r
+        aria-label: GitHub repository
+  page-footer:
+    left: "Miguel Arias Rodas"
+    right: "Code: MIT licence · Text and figures: CC BY 4.0"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    code-summary: "Show the R code"
+    code-tools: true
+    code-overflow: wrap
+    html-math-method: katex
+    fig-align: center
+
+execute:
+  warning: false
+  message: false

@@ -1,0 +1,135 @@
+---
+title: "R vs MATLAB/Dynare"
+subtitle: "The same model in Dynare, step by step, and what the R code does at each step"
+author: "Miguel Arias Rodas"
+date: today
+date-format: long
+---
+
+```{r setup}
+#| include: false
+source(file.path("R", "rbc.R"))
+knitr::opts_chunk$set(comment = "")
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+sol <- rbc_solve(rbc_params("A"))
+```
+
+[Dynare](https://www.dynare.org/) is the standard tool for models like this one. It runs on MATLAB (commercial) or
+GNU Octave (free). You write the model in a `.mod` file, and a single command, `stoch_simul`, solves it and reports
+decision rules, moments and impulse responses. This page shows that the base-R code in this repository does the same
+first-order computations, one function per step, and says where the two differ in convention.
+
+# The Dynare file
+
+The repository has the model twice in [`dynare/`](https://github.com/miguel-arias-sv/rbc-model-r/tree/main/dynare):
+`rbc_linear.mod` (the log-linear equations, as derived on the main page) and `rbc_nonlinear.mod` (the original
+equations; Dynare linearizes them itself). The log-linear version:
+
+```{r show-mod}
+#| echo: false
+#| class-output: "sourceCode cpp"
+cat(readLines(file.path("dynare", "rbc_linear.mod")), sep = "\n")
+```
+
+# Block by block
+
+| Dynare | What it does | R in this repository |
+|---|---|---|
+| `var`, `varexo` | declares the endogenous variables and the shock | rows of the decision rules `sol$H` (k, c, n, y, i); the shock $\varepsilon_t$ has variance `var_eps` |
+| `parameters` and values | calibration | `rbc_params("A")` or `rbc_params("B")`; any value can be changed by name |
+| `model(linear)` | the six log-linear equations | written out in `rbc_solve()`, step by step on the main page |
+| `model` + `steady_state_model` (nonlinear file) | Dynare linearizes the nonlinear model around the steady state | done by hand on the main page; the steady state is `rbc_steady_state()` |
+| `steady` | computes the steady state | `rbc_steady_state()` (log deviations are 0 in the linear model) |
+| `check` | Blanchard-Kahn condition: as many unstable eigenvalues as forward-looking variables | `rbc_solve_bk()` counts them and stops if the condition fails; `rbc_solve()` keeps the one stable root |
+| `stoch_simul(order = 1)`: decision rules | first-order solution (`oo_.dr.ghx`, `oo_.dr.ghu`) | `rbc_solve()` returns `H` and `F` |
+| `stoch_simul`: moments | theoretical, unfiltered moments | `rbc_moments()` |
+| `stoch_simul(hp_filter = 1600)` | moments of HP-filtered series | `rbc_hp_moments()` (by simulation) |
+| `stoch_simul(irf = 40)` | impulse responses to a one-standard-deviation shock | `rbc_irf(sol, shock = "sd", horizon = 40)` |
+
+# How the methods relate
+
+Three methods solve the same linear model and must give the same unique stable solution:
+
+1. **Undetermined coefficients** (`rbc_solve()`): guess linear rules, match coefficients, pick the stable root. The
+   method on the main page, the one you do by hand.
+2. **Blanchard and Kahn (1980)** (`rbc_solve_bk()`): stack the model as $E_t x_{t+1}=Ax_t$ with
+   $x_t=(k_{t-1},a_t,c_t)$, take the eigenvalues of $A$, and set the combination of variables attached to the
+   unstable eigenvalue to zero.
+3. **Generalized Schur (QZ) decomposition** (Klein, 2000), which is what Dynare uses: the same idea as
+   Blanchard-Kahn, but it also works when the system cannot be written with an invertible $A$.
+
+In this repository, methods 1 and 2 agree to 15 digits for both calibrations and on 200 random parameter draws, and
+both match an independent Python QZ solver to 4 decimals (see
+[`tests/run_checks.R`](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/tests/run_checks.R)).
+
+# Conventions that differ
+
+| Point | Dynare | R in this repository | How to compare |
+|---|---|---|---|
+| State in the decision rules | $k_{t-1}$, $a_{t-1}$ and the shock $\varepsilon_t$ | $k_{t-1}$ and $a_t$ | Dynare's coefficient on $a_{t-1}$ is $\rho\times$ the R coefficient on $a_t$; on $\varepsilon_t$ it equals the R coefficient on $a_t$ |
+| Size of the impulse | one standard deviation, $\sigma_\varepsilon$ | 1% by default | `rbc_irf(sol, shock = "sd")` |
+| Units | log deviations (0.01 = 1%) | percent | divide R by 100 |
+| Moments | theoretical, unfiltered, by default | `rbc_moments()`: the same | Dynare also reports autocorrelations up to lag 5; R reports lag 1 |
+
+The R solution written in Dynare's format, so it can be compared line by line with `oo_.dr.ghx` and `oo_.dr.ghu`:
+
+```{r dynare-format}
+rho <- sol$p$rho
+dyn_fmt <- data.frame(variable = rownames(sol$H),
+                      `k(-1)` = sol$H[, "k_lag"], `a(-1)` = rho * sol$H[, "a"], e = sol$H[, "a"],
+                      check.names = FALSE, row.names = NULL)
+knitr::kable(dyn_fmt, digits = 6, caption = "R decision rules in Dynare's format (calibration A)")
+irf_sd <- rbc_irf(sol, shock = "sd")
+knitr::kable(data.frame(variable = c("k", "c", "n", "y", "i"),
+                        impact = unlist(irf_sd[1, c("k", "c", "n", "y", "i")]) / 100, row.names = NULL),
+             digits = 6, caption = "Impact of a one-standard-deviation shock, log deviations (what Dynare's IRF shows at t = 1)")
+```
+
+# Comparison with Dynare's own output
+
+```{r dynare-results}
+#| results: asis
+files <- c(linear = file.path("dynare", "output", "rbc_linear_decision_rules.csv"),
+           nonlinear = file.path("dynare", "output", "rbc_nonlinear_decision_rules.csv"))
+found <- files[file.exists(files)]
+if (length(found) == 0) {
+  cat("::: {.callout-warning}\n## Not run in Dynare yet\n\n",
+      "The Dynare files have not been run for this version of the page, so there is no side-by-side table yet. ",
+      "To fill it in: install Dynare with MATLAB or Octave (see [Run it yourself](run-it-yourself.qmd)), run ",
+      "`dynare rbc_linear` and `dynare rbc_nonlinear` from the `dynare/` folder, and render this page again. ",
+      "Each run writes a small CSV to `dynare/output/`, and this section then compares every coefficient ",
+      "and every impulse response with the R solution.\n:::\n", sep = "")
+} else {
+  r_long <- rbind(
+    data.frame(variable = rownames(sol$H), regressor = "k(-1)", r = sol$H[, "k_lag"]),
+    data.frame(variable = rownames(sol$H), regressor = "a(-1)", r = rho * sol$H[, "a"]),
+    data.frame(variable = rownames(sol$H), regressor = "e", r = sol$H[, "a"]))
+  r_long$variable[r_long$variable == "i"] <- "inv"
+  for (nm in names(found)) {
+    d <- read.csv(found[[nm]])
+    m <- merge(d, r_long, by = c("variable", "regressor"))
+    diff_num <- m$coefficient - m$r
+    m$difference <- sprintf("%.1e", diff_num)
+    cat(sprintf("\n**%s model:** largest difference between Dynare and R across %d coefficients: %.1e\n\n",
+                nm, nrow(m), max(abs(diff_num))))
+    print(knitr::kable(m, digits = 8, col.names = c("Variable", "Regressor", "Dynare", "R", "Difference")))
+    cat("\n")
+    irf_file <- sub("_decision_rules.csv", "_irfs.csv", found[[nm]], fixed = TRUE)
+    if (file.exists(irf_file)) {
+      di <- read.csv(irf_file)
+      r_irf <- rbc_irf(sol, shock = "sd", horizon = max(di$quarter) + 1)
+      names(r_irf)[names(r_irf) == "i"] <- "inv"
+      di$r <- mapply(function(v, q) r_irf[[v]][q + 1] / 100, di$variable, di$quarter)
+      cat(sprintf("Largest difference across %d impulse-response values (one-standard-deviation shock): %.1e\n\n",
+                  nrow(di), max(abs(di$response - di$r))))
+    }
+  }
+}
+```
+
+# What R does not replace
+
+The R code here reproduces Dynare's **first-order** solution of this model. Dynare does much more: second- and
+third-order approximations, perfect-foresight (deterministic) simulations, occasionally binding constraints, and
+maximum-likelihood and Bayesian estimation. For a small linear model like this one, writing the solution out by hand
+in R has two advantages: every step is visible, and nothing needs to be installed.

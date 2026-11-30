@@ -1,0 +1,67 @@
+---
+title: "Run it yourself"
+subtitle: "Pick the way that suits you; each one is optional"
+author: "Miguel Arias Rodas"
+date: today
+date-format: long
+number-sections: false
+---
+
+You choose how much to install. Reading the results needs nothing; each other option says what it needs and what
+it does.
+
+| I want to | Do this | What it needs |
+|---|---|---|
+| **Read the results** | This website | Nothing |
+| **Run the code online** | [Open the notebook in Google Colab](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb), then *Runtime > Run all* | A Google account. Colab opens it in R; no packages are installed |
+| **Run it on my computer** | Download the repository, open `rbc-model-r.Rproj` in RStudio, run `source("R/rbc.R")` | R (4.0 or newer). Base R only |
+| **Rebuild this website** | In RStudio: *Build > Render Website*, or `quarto render` in a terminal | Quarto (bundled with RStudio), plus the `knitr` and `rmarkdown` packages |
+| **Run the checks** | `Rscript tests/run_checks.R` from the repository folder | R |
+| **Run the Dynare version** | See below | MATLAB or GNU Octave, plus Dynare |
+
+# Change the model
+
+Every function takes its parameters from `rbc_params()`. Start from calibration A or B and change any value by
+name:
+
+```r
+source("R/rbc.R")
+sol <- rbc_solve(rbc_params("A", varphi = 0.5, rho = 0.95))
+sol$H                                  # decision rules
+plot_irf(rbc_irf(sol, shock = 0.01))   # impulse responses to a 1% shock
+rbc_moments(sol)                       # unconditional moments
+rbc_hp_moments(sol)                    # HP-filtered moments (simulated)
+```
+
+`rbc_params("A", euler_factor = FALSE)` drops the factor $\psi$ from the Euler equation, to see what that shortcut
+changes. `rbc_irf(sol, shock = "sd")` uses a one-standard-deviation shock, as Dynare does.
+
+# Run the Dynare version (free, with Octave)
+
+Dynare is free; MATLAB is not, but GNU Octave is a free substitute. On Windows, the Octave version has to match the
+Dynare version exactly, so check the [Dynare download page](https://www.dynare.org/download/) first. Two pairs that
+match, according to Dynare's release notes and forum: **Dynare 6.4 with Octave 10.2**, and **Dynare 6.5 with Octave
+10.3.0**.
+
+1. Install Octave, then Dynare.
+2. In Octave, add Dynare to the path (the folder name depends on the version):
+   ```matlab
+   addpath C:\dynare\6.4\matlab
+   ```
+3. Go to the repository's `dynare` folder and run the two models:
+   ```matlab
+   cd path\to\rbc-model-r\dynare
+   dynare rbc_linear
+   dynare rbc_nonlinear
+   ```
+4. Each run prints Dynare's decision rules, moments and impulse responses, and writes a small CSV to
+   `dynare/output/`. Render the website again and the page [R vs MATLAB/Dynare](r-vs-dynare.qmd) compares them with R.
+
+If Octave freezes while drawing the figures, run `graphics_toolkit('gnuplot')` and restart Octave, or add the option
+`nograph` to `stoch_simul`.
+
+::: {.callout-note}
+The two `.mod` files have not yet been run in Dynare for this version of the repository. The R results are checked
+against a second method and an independent Python solver, but the Dynare comparison table fills in only once the
+files are run.
+:::

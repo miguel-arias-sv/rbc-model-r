@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+type: software
+title: "A real business cycle model, solved by hand in R"
+authors:
+  - family-names: Arias Rodas
+    given-names: Miguel Geovanny
+    orcid: "https://orcid.org/0000-0001-5346-0770"
+version: "1.0.0"
+date-released: "2026-11-30"
+abstract: "A log-linear real business cycle model solved with the method of undetermined coefficients in base R, checked against the Blanchard-Kahn eigenvalue method and set side by side with the Dynare workflow. Impulse responses to a technology shock and unconditional and HP-filtered second moments."
+license: MIT
+repository-code: "https://github.com/miguel-arias-sv/rbc-model-r"
+url: "https://miguel-arias-sv.github.io/rbc-model-r/"
+keywords:
+  - real business cycle
+  - DSGE
+  - undetermined coefficients
+  - Blanchard-Kahn
+  - Dynare
+  - R
