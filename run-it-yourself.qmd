@@ -13,8 +13,11 @@ it does.
 | I want to | Do this | What it needs |
 |---|---|---|
 | **Read the results** | This website | Nothing |
-| **Run the code online** | [Open the notebook in Google Colab](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb), then *Runtime > Run all* | A Google account. Colab opens it in R; no packages are installed |
+| **Move the parameters and see what changes** | [Explore with sliders](explore.qmd) | Nothing; it runs in the browser |
+| **Run the code online** | [Open the R notebook in Google Colab](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb), then *Runtime > Run all* | A Google account. Colab opens it in R; no packages are installed |
+| **Run it online in Python** | [Open the Python notebook in Google Colab](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_libraries_python.ipynb): the model by hand and with `linearsolve`, with sliders | A Google account. The notebook installs `linearsolve` itself |
 | **Run it on my computer** | Download the repository, open `rbc-model-r.Rproj` in RStudio, run `source("R/rbc.R")` | R (4.0 or newer). Base R only |
+| **Solve it with a library** | `Rscript libraries/dsge_rbc.R` or `python libraries/linearsolve_rbc.py`; explained in [Libraries in R and Python](libraries.qmd) | R and `install.packages("dsge")`, or Python and `pip install linearsolve` |
 | **Rebuild this website** | In RStudio: *Build > Render Website*, or `quarto render` in a terminal | Quarto (bundled with RStudio), plus the `knitr` and `rmarkdown` packages |
 | **Run the checks** | `Rscript tests/run_checks.R` from the repository folder | R |
 | **Run the Dynare version** | See below | MATLAB or GNU Octave, plus Dynare |

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Miguel Arias Rodas">
-<meta name="dcterms.date" content="2026-11-30">
+<meta name="dcterms.date" content="2026-12-02">
 
 <title>R vs MATLAB/Dynare – An RBC model, solved by hand in R</title>
 <style>
@@ -345,6 +345,14 @@ window.Quarto = {
 <span class="menu-text">The model and its solution</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./explore.html"> 
+<span class="menu-text">Explore with sliders</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./libraries.html"> 
+<span class="menu-text">Libraries in R and Python</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="./r-vs-dynare.html" aria-current="page"> 
 <span class="menu-text">R vs MATLAB/Dynare</span></a>
   </li>  
@@ -381,7 +389,7 @@ window.Quarto = {
   <li><a href="#how-the-methods-relate" id="toc-how-the-methods-relate" class="nav-link" data-scroll-target="#how-the-methods-relate"><span class="header-section-number">3</span> How the methods relate</a></li>
   <li><a href="#conventions-that-differ" id="toc-conventions-that-differ" class="nav-link" data-scroll-target="#conventions-that-differ"><span class="header-section-number">4</span> Conventions that differ</a></li>
   <li><a href="#comparison-with-dynares-own-output" id="toc-comparison-with-dynares-own-output" class="nav-link" data-scroll-target="#comparison-with-dynares-own-output"><span class="header-section-number">5</span> Comparison with Dynare’s own output</a></li>
-  <li><a href="#what-r-does-not-replace" id="toc-what-r-does-not-replace" class="nav-link" data-scroll-target="#what-r-does-not-replace"><span class="header-section-number">6</span> What R does not replace</a></li>
+  <li><a href="#what-the-base-r-code-does-not-replace" id="toc-what-the-base-r-code-does-not-replace" class="nav-link" data-scroll-target="#what-the-base-r-code-does-not-replace"><span class="header-section-number">6</span> What the base-R code does not replace</a></li>
   </ul>
 <div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/blob/main/r-vs-dynare.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/miguel-arias-sv/rbc-model-r/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -409,7 +417,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 30, 2026</p>
+      <p class="date">December 2, 2026</p>
     </div>
   </div>
   
@@ -756,9 +764,10 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="what-r-does-not-replace" class="level1" data-number="6">
-<h1 data-number="6"><span class="header-section-number">6</span> What R does not replace</h1>
-<p>The R code here reproduces Dynare’s <strong>first-order</strong> solution of this model. Dynare does much more: second- and third-order approximations, perfect-foresight (deterministic) simulations, occasionally binding constraints, and maximum-likelihood and Bayesian estimation. For a small linear model like this one, writing the solution out by hand in R has two advantages: every step is visible, and nothing needs to be installed.</p>
+<section id="what-the-base-r-code-does-not-replace" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> What the base-R code does not replace</h1>
+<p>The base-R code here reproduces Dynare’s <strong>first-order</strong> solution of this model. Dynare does much more: second- and third-order approximations, perfect-foresight (deterministic) simulations, occasionally binding constraints, and maximum-likelihood and Bayesian estimation. For a small linear model like this one, writing the solution out by hand in R has two advantages: every step is visible, and nothing needs to be installed.</p>
+<p>If you need those features without MATLAB, the R package <strong>dsge</strong> offers most of them (it can even read a Dynare <code>.mod</code> file), and in Python <strong>linearsolve</strong> covers the first-order case in a few lines. The page <a href="./libraries.html">Libraries in R and Python</a> solves this same model with both and maps every name across the tools.</p>
 
 
 <!-- -->
@@ -1359,12 +1368,16 @@ window.Quarto = {
 <span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="fu"># What R does not replace</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a><span class="fu"># What the base-R code does not replace</span></span>
 <span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>The R code here reproduces Dynare's **first-order** solution of this model. Dynare does much more: second- and</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>The base-R code here reproduces Dynare's **first-order** solution of this model. Dynare does much more: second- and</span>
 <span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>third-order approximations, perfect-foresight (deterministic) simulations, occasionally binding constraints, and</span>
 <span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>maximum-likelihood and Bayesian estimation. For a small linear model like this one, writing the solution out by hand</span>
-<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>in R has two advantages: every step is visible, and nothing needs to be installed.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>in R has two advantages: every step is visible, and nothing needs to be installed.</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>If you need those features without MATLAB, the R package **dsge** offers most of them (it can even read a Dynare</span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a><span class="in">`.mod`</span> file), and in Python **linearsolve** covers the first-order case in a few lines. The page</span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Libraries in R and Python</span><span class="co">](libraries.qmd)</span> solves this same model with both and maps every name across the tools.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

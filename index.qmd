@@ -24,6 +24,8 @@ page [R vs MATLAB/Dynare](r-vs-dynare.qmd) shows how each step maps to the usual
 
 Open the code under any result with **Show the R code**. All the functions are in
 [`R/rbc.R`](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/R/rbc.R).
+To see how the solution moves with each parameter, try [Explore with sliders](explore.qmd); to solve the same model
+with a ready-made library in R or Python, see [Libraries in R and Python](libraries.qmd).
 :::
 
 # The model

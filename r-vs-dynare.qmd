@@ -127,9 +127,13 @@ if (length(found) == 0) {
 }
 ```
 
-# What R does not replace
+# What the base-R code does not replace
 
-The R code here reproduces Dynare's **first-order** solution of this model. Dynare does much more: second- and
+The base-R code here reproduces Dynare's **first-order** solution of this model. Dynare does much more: second- and
 third-order approximations, perfect-foresight (deterministic) simulations, occasionally binding constraints, and
 maximum-likelihood and Bayesian estimation. For a small linear model like this one, writing the solution out by hand
 in R has two advantages: every step is visible, and nothing needs to be installed.
+
+If you need those features without MATLAB, the R package **dsge** offers most of them (it can even read a Dynare
+`.mod` file), and in Python **linearsolve** covers the first-order case in a few lines. The page
+[Libraries in R and Python](libraries.qmd) solves this same model with both and maps every name across the tools.

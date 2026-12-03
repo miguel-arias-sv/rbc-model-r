@@ -2,14 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://miguel-arias-sv.github.io/rbc-model-r/run-it-yourself.html</loc>
-    <lastmod>2026-11-30T22:49:25.172Z</lastmod>
+    <lastmod>2026-12-02T23:52:42.399Z</lastmod>
+  </url>
+  <url>
+    <loc>https://miguel-arias-sv.github.io/rbc-model-r/libraries.html</loc>
+    <lastmod>2026-12-02T23:49:04.173Z</lastmod>
   </url>
   <url>
     <loc>https://miguel-arias-sv.github.io/rbc-model-r/index.html</loc>
-    <lastmod>2026-11-30T22:51:08.711Z</lastmod>
+    <lastmod>2026-12-02T23:52:54.889Z</lastmod>
+  </url>
+  <url>
+    <loc>https://miguel-arias-sv.github.io/rbc-model-r/explore.html</loc>
+    <lastmod>2026-12-02T23:48:56.446Z</lastmod>
   </url>
   <url>
     <loc>https://miguel-arias-sv.github.io/rbc-model-r/r-vs-dynare.html</loc>
-    <lastmod>2026-11-30T22:52:12.638Z</lastmod>
+    <lastmod>2026-12-02T23:52:47.484Z</lastmod>
   </url>
 </urlset>

@@ -83,6 +83,18 @@ for (cal in names(ref)) {
         max(abs(got - ref[[cal]])) < 6e-5)
 }
 
+# 5b. Same decision rules as two published libraries, which start from the NONLINEAR model -----------
+# libraries/dsge_rbc.R (R package dsge) and libraries/linearsolve_rbc.py (Python package linearsolve)
+# save their results as CSV files; this check needs neither package, only the saved files.
+H_A <- rbc_solve(rbc_params("A"))$H
+for (lib in c("dsge", "linearsolve")) {
+  f <- file.path("libraries", "output", paste0(lib, "_coefficients.csv"))
+  if (!file.exists(f)) { cat(sprintf("[skip] %s results not found (%s)\n", lib, f)); next }
+  L <- read.csv(f, row.names = 1)
+  check(sprintf("matches the %s package, calibration A (8 decimals)", lib),
+        max(abs(as.matrix(L[rownames(H_A), colnames(H_A)]) - H_A)) < 1e-8)
+}
+
 # 6. Moments and impulse responses -----------------------------------------------------------------
 sol <- rbc_solve(rbc_params("A"))
 m <- rbc_moments(sol)

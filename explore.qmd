@@ -1,0 +1,240 @@
+---
+title: "Explore the model with sliders"
+subtitle: "Move a parameter, watch the solution change: decision rules, impulse responses and moments, solved live in your browser"
+author: "Miguel Arias Rodas"
+date: today
+date-format: long
+number-sections: false
+toc: false
+echo: false
+code-summary: "Show the JavaScript code"
+---
+
+Each slider is one parameter, labelled with its symbol. The page solves the log-linear model again every time you
+move one, with the **same method as the main page** (one quadratic for the capital coefficients, two linear equations
+for the technology coefficients), ported line by line from [`R/rbc.R`](https://github.com/miguel-arias-sv/rbc-model-r/blob/main/R/rbc.R)
+to JavaScript. Nothing is installed and nothing is sent anywhere. The dashed red lines are calibration A, so you
+always see what changed.
+
+::: {.callout-note appearance="minimal"}
+
+```{ojs}
+viewof start = Inputs.radio(["A", "B"], {label: "Start from calibration", value: "A"})
+```
+
+```{ojs}
+viewof par = Inputs.form({
+  sigma:  Inputs.range([0.5, 6],     {step: 0.1,    value: presets[start].sigma,  label: html`<b>σ</b>&nbsp; utility curvature`}),
+  alpha:  Inputs.range([0.2, 0.6],   {step: 0.01,   value: presets[start].alpha,  label: html`<b>α</b>&nbsp; capital share`}),
+  beta:   Inputs.range([0.95, 0.995], {step: 0.001, value: presets[start].beta,   label: html`<b>β</b>&nbsp; discount factor`}),
+  delta:  Inputs.range([0.01, 0.1],  {step: 0.001,  value: presets[start].delta,  label: html`<b>δ</b>&nbsp; depreciation`}),
+  varphi: Inputs.range([0, 10],      {step: 0.1,    value: presets[start].varphi, label: html`<b>φ</b>&nbsp; inverse Frisch elasticity`}),
+  rho:    Inputs.range([0, 0.99],    {step: 0.01,   value: presets[start].rho,    label: html`<b>ρ</b>&nbsp; persistence of technology`}),
+  var_eps: Inputs.range([0.0001, 0.1], {step: 0.0001, value: presets[start].var_eps, label: html`<b>σ<sub>ε</sub><sup>2</sup></b>&nbsp; shock variance`})
+}, {template: inputs => html`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:2em">${Object.values(inputs)}</div>`})
+```
+
+```{ojs}
+viewof shockSize = Inputs.radio(new Map([["1% (as on the main page)", "pct"], ["one standard deviation σ_ε (as Dynare)", "sd"]]),
+  {label: "Shock ε₀", value: "pct"})
+```
+
+```{ojs}
+viewof keepPsi = Inputs.toggle({label: html`Keep <b>ψ</b> in the Euler equation`, value: true})
+```
+
+:::
+
+```{ojs}
+status = sol.ok
+  ? html`<div class="callout callout-style-simple callout-note" style="padding:.5em 1em">
+      Solved. Capital is ${fmt4(sol.F[0][0])} of its old deviation each quarter (<i>P<sub>kk</sub></i>), so a
+      shock to capital halves in about ${Math.round(Math.log(0.5) / Math.log(sol.F[0][0]))} quarters.</div>`
+  : html`<div class="callout callout-style-simple callout-warning" style="padding:.5em 1em"><b>No stable solution:</b> ${sol.msg}</div>`
+```
+
+### Impulse responses
+
+```{ojs}
+irfPlots = {
+  if (!sol.ok) return html``;
+  const w = Math.max(220, Math.floor((width - 24) / 3));
+  const panels = [["k", "Capital k"], ["c", "Consumption c"], ["n", "Hours n"],
+                  ["y", "Output y"], ["i", "Investment i"], ["a", "Technology a (the shock)"]];
+  const plots = panels.map(([v, title]) => Plot.plot({
+    width: w, height: 190, marginLeft: 44, marginTop: 24,
+    x: {label: "quarters after the shock"}, y: {label: null, grid: true},
+    marks: [
+      Plot.ruleY([0], {stroke: "#999"}),
+      Plot.line(irfBase, {x: "q", y: v, stroke: "#c0504d", strokeDasharray: "5,4", strokeWidth: 1.6}),
+      Plot.line(irf, {x: "q", y: v, stroke: "#1f5f99", strokeWidth: 2.2}),
+      Plot.text([title], {frameAnchor: "top-left", dy: -18, fontWeight: "bold", fontSize: 12})
+    ]
+  }));
+  return html`<div style="display:grid;grid-template-columns:repeat(auto-fill,${w}px);gap:12px">${plots}</div>
+    <p style="font-size:.85em;color:#666">Percent deviation from the steady state. <span style="color:#1f5f99">━━</span> your parameters &nbsp;
+    <span style="color:#c0504d">╍╍</span> calibration A, same shock</p>`;
+}
+```
+
+### Decision rules
+
+Percent response of each variable today to 1% more capital from last period and to 1% more technology today:
+$x_t = P_{xk}\,k_{t-1} + P_{xa}\,a_t$.
+
+```{ojs}
+rulesTable = {
+  if (!sol.ok) return html``;
+  const names = {k: "capital chosen, k<sub>t</sub>", c: "consumption, c<sub>t</sub>", n: "hours, n<sub>t</sub>",
+                 y: "output, y<sub>t</sub>", i: "investment, i<sub>t</sub>"};
+  const label = v => Object.assign(document.createElement("span"), {innerHTML: names[v]});
+  const rows = ["k", "c", "n", "y", "i"].map(v => html`<tr><td>${label(v)}</td>
+      <td style="text-align:right">${fmt4(sol.H[v][0])}</td><td style="text-align:right">${fmt4(sol.H[v][1])}</td>
+      <td style="text-align:right;color:#888">${fmt4(base.H[v][0])}</td><td style="text-align:right;color:#888">${fmt4(base.H[v][1])}</td></tr>`);
+  return html`<table class="table table-sm" style="max-width:720px">
+    <thead><tr><th></th><th style="text-align:right">on k<sub>t−1</sub></th><th style="text-align:right">on a<sub>t</sub></th>
+    <th style="text-align:right;color:#888">A: on k<sub>t−1</sub></th><th style="text-align:right;color:#888">A: on a<sub>t</sub></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+```
+
+### Why only one root is kept
+
+Matching the $k_{t-1}$ terms gives a quadratic in $P_{ck}$. Each root implies a value of $P_{kk}$; only the root with
+$|P_{kk}|<1$ keeps capital from exploding (the Blanchard-Kahn condition).
+
+```{ojs}
+rootsTable = {
+  if (!sol.quad) return html``;
+  const q = sol.quad;
+  return html`<p style="font-family:var(--bs-font-monospace);font-size:.9em">
+      ${fmt4(q.A2)}·P<sub>ck</sub><sup>2</sup> ${q.A1 < 0 ? "−" : "+"} ${fmt4(Math.abs(q.A1))}·P<sub>ck</sub>
+      ${q.A0 < 0 ? "−" : "+"} ${fmt4(Math.abs(q.A0))} = 0</p>
+    <table class="table table-sm" style="max-width:480px">
+    <thead><tr><th>root</th><th style="text-align:right">P<sub>ck</sub></th><th style="text-align:right">implied P<sub>kk</sub></th><th>kept?</th></tr></thead>
+    <tbody>${sol.roots.map((r, j) => html`<tr><td>${j + 1}</td><td style="text-align:right">${fmt4(r.Pck)}</td>
+      <td style="text-align:right">${fmt4(r.Pkk)}</td><td>${r.stable ? "✓ stable" : "✗ explodes"}</td></tr>`)}</tbody></table>`;
+}
+```
+
+### Unconditional moments
+
+Exact, from $\Sigma = F\Sigma F' + Q$ (no simulation, no filter). Standard deviations scale with $\sigma_\varepsilon$;
+the other columns do not depend on it. The main page also reports HP-filtered moments.
+
+```{ojs}
+momentsTable = {
+  if (!sol.ok) return html``;
+  const m = moments(sol, par.var_eps);
+  return html`<table class="table table-sm" style="max-width:720px">
+    <thead><tr><th></th><th style="text-align:right">std. dev. (%)</th><th style="text-align:right">relative to y</th>
+    <th style="text-align:right">autocorrelation</th><th style="text-align:right">corr. with y</th></tr></thead>
+    <tbody>${m.map(r => html`<tr><td>${r.v}</td><td style="text-align:right">${fmt2(r.sd)}</td>
+      <td style="text-align:right">${fmt2(r.rel)}</td><td style="text-align:right">${fmt2(r.ac)}</td>
+      <td style="text-align:right">${fmt2(r.cy)}</td></tr>`)}</tbody></table>`;
+}
+```
+
+# Things to try
+
+Each of these was checked against the R code; the numbers are impact responses to a 1% shock, from calibration A.
+
+| Move | What happens | Why |
+|---|---|---|
+| $\varphi$ from 2 to 5 | hours rise by 0.10% instead of 0.22%, output by 1.06% instead of 1.14% | labour supply is less elastic, so the higher wage moves hours less |
+| $\varphi$ to 0 | hours jump 1.31%, output 1.84% | linear disutility of work: labour supply is as elastic as it can be (Hansen, 1985) |
+| $\rho$ from 0.9 to 0.99 | consumption jumps 0.58% instead of 0.24%; hours *fall* slightly (−0.07%); investment rises 2.0% instead of 3.7% | a near-permanent shock makes the household richer for good: it consumes more now and works less (wealth effect) |
+| $\rho$ to 0 | consumption barely moves (0.05%), investment jumps 4.5% | a one-quarter shock: better to save the windfall as capital and work while the wage is high (intertemporal substitution) |
+| $\sigma$ from 2 to 5 | consumption rises 0.15% instead of 0.24%, hours 0.10% instead of 0.22% | a more curved utility makes the household smooth consumption more, and the income effect on hours is stronger |
+| $\delta$ from 0.028 to 0.1 | $P_{kk}$ falls from 0.966 to 0.902 | capital wears out faster, so deviations of capital die out faster |
+| untick $\psi$ | all coefficients change | the shortcut drops a factor from the Euler equation; see the [appendix on the main page](index.qmd#appendix-what-the-factor-psi-does) |
+
+# The code behind this page
+
+```{ojs}
+//| echo: true
+//| code-fold: true
+// Steady state and the undetermined-coefficients solution: the same steps as rbc_solve() in R/rbc.R
+function solveRBC(p, keepPsi = true) {
+  const {sigma, alpha, beta, delta, varphi, rho} = p;
+  const KN = Math.pow(alpha / (1 / beta - (1 - delta)), 1 / (1 - alpha));   // K*/N*
+  const YK = Math.pow(KN, alpha - 1), CK = YK - delta;                        // Y*/K*, C*/K*
+  if (!(CK > 0)) return {ok: false, msg: "steady-state consumption is not positive for these values."};
+  const YC = YK / CK, KC = 1 / CK;
+  const psi = keepPsi ? 1 - beta * (1 - delta) : 1;
+  const g = alpha + varphi;
+  const dk = alpha + (1 - alpha) * alpha / g, da = 1 + (1 - alpha) / g, dc = -(1 - alpha) * sigma / g;
+  // k_{t-1} terms: resource constraint gives P_kk = a0 + a1 P_ck; the Euler equation gives a quadratic in P_ck
+  const a0 = (YC * dk + (1 - delta) * KC) / KC, a1 = (YC * dc - 1) / KC;
+  const s = sigma * (1 + psi * (1 - alpha) / g), m = psi * (1 - alpha) * varphi / g;
+  const A2 = -s * a1, A1 = sigma - s * a0 - m * a1, A0 = -m * a0;
+  const disc = A1 * A1 - 4 * A2 * A0;
+  if (disc < 0) return {ok: false, msg: "the quadratic has complex roots.", quad: {A2, A1, A0}, roots: []};
+  const roots = [(-A1 - Math.sqrt(disc)) / (2 * A2), (-A1 + Math.sqrt(disc)) / (2 * A2)]
+    .map(Pck => ({Pck, Pkk: a0 + a1 * Pck})).map(r => ({...r, stable: Math.abs(r.Pkk) < 1}));
+  const stable = roots.filter(r => r.stable);
+  if (stable.length !== 1)
+    return {ok: false, quad: {A2, A1, A0}, roots,
+            msg: `need exactly one stable root (Blanchard-Kahn); found ${stable.length}.`};
+  const {Pck, Pkk} = stable[0];
+  // a_t terms: two linear equations in (P_ca, P_ka), solved by Cramer's rule
+  const M = [[YC * dc - 1, -KC],
+             [sigma * (1 - rho) - psi * (1 - alpha) * sigma * rho / g,
+              -sigma * Pck - psi * (1 - alpha) + psi * (1 - alpha) * (alpha - sigma * Pck) / g]];
+  const r = [-YC * da, -psi * rho * (1 + (1 - alpha) / g)];
+  const det = M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  const Pca = (r[0] * M[1][1] - M[0][1] * r[1]) / det, Pka = (M[0][0] * r[1] - r[0] * M[1][0]) / det;
+  // the other variables, from the static equations
+  const hk = [Pkk, Pka], hc = [Pck, Pca];
+  const hn = [(alpha - sigma * hc[0]) / g, (1 - sigma * hc[1]) / g];
+  const hy = [alpha + (1 - alpha) * hn[0], 1 + (1 - alpha) * hn[1]];
+  const hi = [(hk[0] - (1 - delta)) / delta, hk[1] / delta];
+  return {ok: true, H: {k: hk, c: hc, n: hn, y: hy, i: hi}, F: [[Pkk, Pka], [0, rho]],
+          quad: {A2, A1, A0}, roots, psi};
+}
+
+// Impulse responses (percent) to eps_0 = shock: state (k_{t-1}, a_t) moves with F
+function irfOf(sol, shock, horizon = 40) {
+  let st = [0, shock];
+  const out = [];
+  for (let q = 0; q < horizon; q++) {
+    const row = {q, a: 100 * st[1]};
+    for (const v of ["k", "c", "n", "y", "i"]) row[v] = 100 * (sol.H[v][0] * st[0] + sol.H[v][1] * st[1]);
+    out.push(row);
+    st = [sol.F[0][0] * st[0] + sol.F[0][1] * st[1], sol.F[1][1] * st[1]];
+  }
+  return out;
+}
+
+// Unconditional moments: Sigma = F Sigma F' + Q, solved in closed form for the 2x2 case
+function moments(sol, varEps) {
+  const [[Pkk, Pka], [, rho]] = sol.F;
+  const s22 = varEps / (1 - rho * rho);
+  const s12 = rho * Pka * s22 / (1 - rho * Pkk);
+  const s11 = (2 * Pkk * Pka * s12 + Pka * Pka * s22) / (1 - Pkk * Pkk);
+  const S = [[s11, s12], [s12, s22]];
+  const FS = [[Pkk * s11 + Pka * s12, Pkk * s12 + Pka * s22], [rho * s12, rho * s22]];   // F Sigma
+  const quad = (h, A, g) => h[0] * (A[0][0] * g[0] + A[0][1] * g[1]) + h[1] * (A[1][0] * g[0] + A[1][1] * g[1]);
+  const vars = ["k", "c", "n", "y", "i"];
+  const sd = Object.fromEntries(vars.map(v => [v, Math.sqrt(quad(sol.H[v], S, sol.H[v]))]));
+  return vars.map(v => ({
+    v, sd: 100 * sd[v], rel: sd[v] / sd.y,
+    ac: quad(sol.H[v], FS, sol.H[v]) / (sd[v] * sd[v]),
+    cy: quad(sol.H[v], S, sol.H.y) / (sd[v] * sd.y)
+  }));
+}
+```
+
+```{ojs}
+presets = ({
+  A: {sigma: 2, alpha: 0.36, beta: 0.99, delta: 0.028, varphi: 2, rho: 0.9, var_eps: 0.075},
+  B: {sigma: 2, alpha: 0.36, beta: 0.99, delta: 0.028, varphi: 5, rho: 0.9, var_eps: 0.0129}
+})
+sol = solveRBC(par, keepPsi)
+base = solveRBC(presets.A, true)
+shock = shockSize === "sd" ? Math.sqrt(par.var_eps) : 0.01
+irf = sol.ok ? irfOf(sol, shock) : []
+irfBase = irfOf(base, shock)
+fmt4 = d3.format(".4f")
+fmt2 = d3.format(".2f")
+```

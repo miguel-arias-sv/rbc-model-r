@@ -1,0 +1,193 @@
+---
+title: "Solve it with a library, in R or Python"
+subtitle: "The same model in the R package dsge and the Python package linearsolve, with a dictionary from each symbol to its name in every tool"
+author: "Miguel Arias Rodas"
+date: today
+date-format: long
+---
+
+```{r setup}
+#| include: false
+source(file.path("R", "rbc.R"))
+knitr::opts_chunk$set(comment = "")
+sol <- rbc_solve(rbc_params("A"))
+show_file <- function(path) cat(readLines(path), sep = "\n")
+```
+
+::: {.callout-note appearance="simple"}
+## In one paragraph
+
+The [main page](index.qmd) solves the model **by hand**: log-linearize each equation, guess linear decision rules,
+match coefficients. A library does the same job from the **original, nonlinear equations**: you type them as they
+are, and it finds the steady state, linearizes and solves. Two free libraries do this well: **dsge** in R and
+**linearsolve** in Python. Both give the hand solution to 10 decimal places, and the automated checks confirm it on
+every push.
+:::
+
+# What every library does, in four steps
+
+| Step | By hand (main page) | What the library does for you |
+|---|---|---|
+| ① Write the model | Six nonlinear equations | You type the same six equations, as text (dsge) or as a function (linearsolve) |
+| ② Steady state | Closed-form ratios, e.g. $K_*/N_*$ | Solves the equations numerically with no shocks, from a starting guess |
+| ③ Linearize | Take logs and a first-order Taylor expansion of each equation | Differentiates the equations numerically around the steady state |
+| ④ Solve | Guess $c_t = P_{ck}k_{t-1}+P_{ca}a_t$, keep the stable root | QZ decomposition (Klein, 2000): the same stable solution, for any number of variables |
+
+The result is the same object in every tool: a table of **decision rules**, the coefficients $P$ that give each
+variable today from the state $(k_{t-1}, a_t)$.
+
+# The dictionary: one symbol, five names
+
+Each tool has its own spelling and its own clock. This table is the key to reading any of them.
+
+**Parameters** (the names are the same everywhere; only the shock differs):
+
+| Symbol | Meaning | This site (`R/rbc.R`) | dsge (R) | linearsolve (Python) | Dynare |
+|---|---|---|---|---|---|
+| $\sigma$ | utility curvature (inverse elasticity of substitution) | `sigma` | `sigma` | `p.sigma` | `sigma` |
+| $\alpha$ | capital share | `alpha` | `alpha` | `p.alpha` | `alpha` |
+| $\beta$ | discount factor | `beta` | `beta` | `p.beta` | `beta` |
+| $\delta$ | depreciation rate | `delta` | `delta` | `p.delta` | `delta` |
+| $\varphi$ | inverse Frisch elasticity of labour supply | `varphi` | `varphi` | `p.varphi` | `varphi` |
+| $\rho$ | persistence of technology | `rho` | `rho` | `p.rho` | `rho` |
+| $\sigma_\varepsilon^2$ | variance of the technology shock | `var_eps` (a **variance**) | `shock_sd` (a **standard deviation**, $\sigma_\varepsilon$) | `variances=` in `stoch_sim()` | `var e = 0.075;` (a variance) |
+
+**Variables and timing** (here the tools really differ):
+
+| Symbol | Meaning | This site | dsge (R) | linearsolve (Python) | Dynare (`rbc_nonlinear.mod`) |
+|---|---|---|---|---|---|
+| $Y_t$ | output | `y` = $\log(Y_t/Y_*)$ | `Y` (level) | `y` (level) | `y` = $\log Y_t$ |
+| $C_t$ | consumption | `c` | `C` | `c` | `c` |
+| $N_t$ | hours worked | `n` | `N` | `n` | `n` |
+| $I_t$ | investment | `i` | `I` | `i` | `inv` |
+| $K_{t-1}$ | capital **used** in $t$ (the state) | `k_lag` | `K` | `cur.k` | `k(-1)` |
+| $K_t$ | capital **chosen** in $t$ | `k` | `K(+1)` | `fwd.k` | `k` |
+| $A_t$ | technology | `a` = $\log A_t$ | `A` = $\log A_t$; level `exp(A)` | `a` = level $A_t$ (steady state 1) | `a` = $\log A_t$ |
+| $E_tX_{t+1}$ | next period's value | `x` led one period | `X(+1)` | `fwd.x` | `x(+1)` |
+| $\varepsilon_t$ | technology shock | `eps` | shock to `A` | `e_a` | `e` |
+
+**Results** (where each tool puts the decision rules and the rest):
+
+| Object | This site | dsge (R) | linearsolve (Python) | Dynare |
+|---|---|---|---|---|
+| decision rules $P$ | `sol$H` (rows k, c, n, y, i) | `sol$G` (controls) and `sol$H` (states), **in levels** | `m.f` (controls) and `m.p` (states), in log deviations | `oo_.dr.ghx`, `oo_.dr.ghu` |
+| stability (Blanchard-Kahn) | `rbc_solve_bk()` | `stability()` | `m.stab`, `m.eig` | `check` |
+| impulse responses | `rbc_irf()` | `irf()` | `m.impulse()` | `stoch_simul(irf = 40)` |
+| moments | `rbc_moments()`, `rbc_hp_moments()` | `simulate` functions | `m.stoch_sim()` | `stoch_simul` |
+
+::: {.callout-tip}
+## Two traps the table explains
+
+1. **Capital's clock.** Production in $t$ uses capital chosen in $t-1$. On this site that is $k_{t-1}$; dsge and
+   linearsolve call it `K` and `cur.k` (capital *at the start* of the period) and write the capital chosen today as
+   `K(+1)` and `fwd.k`. Same economics, shifted label.
+2. **Levels versus logs.** linearsolve with `log_linear=True` and Dynare with `exp()` give **percent deviations**,
+   like this site. dsge gives **level deviations**; dividing by the steady state turns them into percent deviations
+   (shown below).
+:::
+
+# In R: the dsge package
+
+::: {.panel-tabset group="tool"}
+
+## Install and run
+
+```r
+install.packages("dsge")          # once, from CRAN
+source("libraries/dsge_rbc.R")    # from the repository folder
+```
+
+The script prints the decision rules and saves them to `libraries/output/dsge_coefficients.csv`.
+
+## The code
+
+```{r show-dsge}
+#| echo: false
+#| class-output: "sourceCode r"
+show_file(file.path("libraries", "dsge_rbc.R"))
+```
+
+:::
+
+**Reading the output.** dsge linearizes in levels, so `G["C", "K"]` is the change in $C_t$ for one more unit of
+capital. One percent more capital is $K_*/100$ units, and one percent of $C_*$ is $C_*/100$, so the elasticity is
+$$
+P_{ck} = \frac{\partial C_t}{\partial K_{t-1}}\cdot\frac{K_*}{C_*},\qquad
+P_{ca} = \frac{\partial C_t}{\partial \log A_t}\cdot\frac{1}{C_*}.
+$$
+That is the only conversion needed; after it, every coefficient matches.
+
+**What else dsge does.** Unlike the base-R code on this site, dsge goes beyond a first-order solution: second- and
+third-order approximations, perfect-foresight simulations, occasionally binding constraints, maximum-likelihood
+and Bayesian estimation, and `read_dynare()` to read a Dynare `.mod` file. It is the closest thing to Dynare in R.
+
+# In Python: the linearsolve package
+
+::: {.panel-tabset group="tool"}
+
+## Install and run
+
+```bash
+pip install linearsolve               # once
+python libraries/linearsolve_rbc.py   # from the repository folder
+```
+
+Or run it online with nothing installed: [open the Python notebook in Google
+Colab](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_libraries_python.ipynb).
+
+## The code
+
+```{r show-linearsolve}
+#| echo: false
+#| class-output: "sourceCode python"
+show_file(file.path("libraries", "linearsolve_rbc.py"))
+```
+
+:::
+
+**Reading the output.** Each equation is written as *left side minus right side*, so that it equals zero. With
+`log_linear=True` the coefficients are already percent deviations. Two details: technology enters in levels
+($A_* = 1$), because the log of a variable whose steady state is 0 does not exist; and linearsolve 3.6.3 needs a
+one-line fix to run with pandas 3 (in the script; harmless with pandas 2).
+
+# Side by side: hand, dsge, linearsolve
+
+Calibration A. The hand solution is computed live by `rbc_solve()`; the two library columns are read from the CSV
+files the scripts saved.
+
+```{r compare}
+#| echo: false
+files <- c(dsge = file.path("libraries", "output", "dsge_coefficients.csv"),
+           linearsolve = file.path("libraries", "output", "linearsolve_coefficients.csv"))
+H <- sol$H
+labels <- c(k = "capital chosen, $k_t$", c = "consumption, $c_t$", n = "hours, $n_t$",
+            y = "output, $y_t$", i = "investment, $i_t$")
+tab <- data.frame(Variable = labels[rownames(H)], check.names = FALSE)
+tab[["$k_{t-1}$: by hand"]] <- H[, "k_lag"]
+tab[["$a_t$: by hand"]] <- H[, "a"]
+worst <- c()
+for (lib in names(files)) if (file.exists(files[[lib]])) {
+  L <- as.matrix(read.csv(files[[lib]], row.names = 1)[rownames(H), colnames(H)])
+  tab[[sprintf("$k_{t-1}$: %s", lib)]] <- L[, "k_lag"]
+  tab[[sprintf("$a_t$: %s", lib)]] <- L[, "a"]
+  worst[lib] <- max(abs(L - H))
+}
+knitr::kable(tab, digits = 4, row.names = FALSE, align = "lrrrrrr",
+             caption = "Decision rules: percent response of each variable to 1% more capital and to 1% more technology")
+```
+
+Largest difference from the hand solution, over all ten coefficients:
+`r paste(sprintf("%s %.1e", names(worst), worst), collapse = "; ")`. These are rounding differences: the libraries
+solve the steady state and the derivatives numerically, while the hand solution uses closed forms.
+
+# Other libraries
+
+| Library | Language | Good for | Notes |
+|---|---|---|---|
+| [Dynare](https://www.dynare.org/) | MATLAB or GNU Octave | the standard in research and teaching | see [R vs MATLAB/Dynare](r-vs-dynare.qmd) |
+| [dsge](https://cran.r-project.org/package=dsge) | R | solving and estimating, close to Dynare | used on this page |
+| [linearsolve](https://pypi.org/project/linearsolve/) | Python | small models, teaching; short and readable | used on this page |
+| [gEconpy](https://pypi.org/project/gEconpy/) | Python | writing the household's and firm's *problems*; it derives the first-order conditions | not tried here |
+
+The hand solution on the main page is still the one to learn from: the libraries return the same numbers, but they
+do not show *why* $P_{kk}$ comes from a quadratic or why only one root is kept.

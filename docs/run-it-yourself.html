@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Miguel Arias Rodas">
-<meta name="dcterms.date" content="2026-11-30">
+<meta name="dcterms.date" content="2026-12-02">
 
 <title>Run it yourself – An RBC model, solved by hand in R</title>
 <style>
@@ -345,6 +345,14 @@ window.Quarto = {
 <span class="menu-text">The model and its solution</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./explore.html"> 
+<span class="menu-text">Explore with sliders</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./libraries.html"> 
+<span class="menu-text">Libraries in R and Python</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./r-vs-dynare.html"> 
 <span class="menu-text">R vs MATLAB/Dynare</span></a>
   </li>  
@@ -405,7 +413,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 30, 2026</p>
+      <p class="date">December 2, 2026</p>
     </div>
   </div>
   
@@ -433,9 +441,19 @@ window.Quarto = {
 <td>Nothing</td>
 </tr>
 <tr class="even">
+<td><strong>Move the parameters and see what changes</strong></td>
+<td><a href="./explore.html">Explore with sliders</a></td>
+<td>Nothing; it runs in the browser</td>
+</tr>
+<tr class="odd">
 <td><strong>Run the code online</strong></td>
-<td><a href="https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb">Open the notebook in Google Colab</a>, then <em>Runtime &gt; Run all</em></td>
+<td><a href="https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb">Open the R notebook in Google Colab</a>, then <em>Runtime &gt; Run all</em></td>
 <td>A Google account. Colab opens it in R; no packages are installed</td>
+</tr>
+<tr class="even">
+<td><strong>Run it online in Python</strong></td>
+<td><a href="https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_libraries_python.ipynb">Open the Python notebook in Google Colab</a>: the model by hand and with <code>linearsolve</code>, with sliders</td>
+<td>A Google account. The notebook installs <code>linearsolve</code> itself</td>
 </tr>
 <tr class="odd">
 <td><strong>Run it on my computer</strong></td>
@@ -443,16 +461,21 @@ window.Quarto = {
 <td>R (4.0 or newer). Base R only</td>
 </tr>
 <tr class="even">
+<td><strong>Solve it with a library</strong></td>
+<td><code>Rscript libraries/dsge_rbc.R</code> or <code>python libraries/linearsolve_rbc.py</code>; explained in <a href="./libraries.html">Libraries in R and Python</a></td>
+<td>R and <code>install.packages("dsge")</code>, or Python and <code>pip install linearsolve</code></td>
+</tr>
+<tr class="odd">
 <td><strong>Rebuild this website</strong></td>
 <td>In RStudio: <em>Build &gt; Render Website</em>, or <code>quarto render</code> in a terminal</td>
 <td>Quarto (bundled with RStudio), plus the <code>knitr</code> and <code>rmarkdown</code> packages</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Run the checks</strong></td>
 <td><code>Rscript tests/run_checks.R</code> from the repository folder</td>
 <td>R</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Run the Dynare version</strong></td>
 <td>See below</td>
 <td>MATLAB or GNU Octave, plus Dynare</td>
@@ -983,58 +1006,61 @@ Note
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> I want to <span class="pp">|</span> Do this <span class="pp">|</span> What it needs <span class="pp">|</span></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Read the results** <span class="pp">|</span> This website <span class="pp">|</span> Nothing <span class="pp">|</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the code online** <span class="pp">|</span> <span class="co">[</span><span class="ot">Open the notebook in Google Colab</span><span class="co">](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb)</span>, then *Runtime &gt; Run all* <span class="pp">|</span> A Google account. Colab opens it in R; no packages are installed <span class="pp">|</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run it on my computer** <span class="pp">|</span> Download the repository, open <span class="in">`rbc-model-r.Rproj`</span> in RStudio, run <span class="in">`source("R/rbc.R")`</span> <span class="pp">|</span> R (4.0 or newer). Base R only <span class="pp">|</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Rebuild this website** <span class="pp">|</span> In RStudio: *Build &gt; Render Website*, or <span class="in">`quarto render`</span> in a terminal <span class="pp">|</span> Quarto (bundled with RStudio), plus the <span class="in">`knitr`</span> and <span class="in">`rmarkdown`</span> packages <span class="pp">|</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the checks** <span class="pp">|</span> <span class="in">`Rscript tests/run_checks.R`</span> from the repository folder <span class="pp">|</span> R <span class="pp">|</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the Dynare version** <span class="pp">|</span> See below <span class="pp">|</span> MATLAB or GNU Octave, plus Dynare <span class="pp">|</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="fu"># Change the model</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>Every function takes its parameters from <span class="in">`rbc_params()`</span>. Start from calibration A or B and change any value by</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>name:</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Move the parameters and see what changes** <span class="pp">|</span> <span class="co">[</span><span class="ot">Explore with sliders</span><span class="co">](explore.qmd)</span> <span class="pp">|</span> Nothing; it runs in the browser <span class="pp">|</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the code online** <span class="pp">|</span> <span class="co">[</span><span class="ot">Open the R notebook in Google Colab</span><span class="co">](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_model.ipynb)</span>, then *Runtime &gt; Run all* <span class="pp">|</span> A Google account. Colab opens it in R; no packages are installed <span class="pp">|</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run it online in Python** <span class="pp">|</span> <span class="co">[</span><span class="ot">Open the Python notebook in Google Colab</span><span class="co">](https://colab.research.google.com/github/miguel-arias-sv/rbc-model-r/blob/main/notebook/rbc_libraries_python.ipynb)</span>: the model by hand and with <span class="in">`linearsolve`</span>, with sliders <span class="pp">|</span> A Google account. The notebook installs <span class="in">`linearsolve`</span> itself <span class="pp">|</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run it on my computer** <span class="pp">|</span> Download the repository, open <span class="in">`rbc-model-r.Rproj`</span> in RStudio, run <span class="in">`source("R/rbc.R")`</span> <span class="pp">|</span> R (4.0 or newer). Base R only <span class="pp">|</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Solve it with a library** <span class="pp">|</span> <span class="in">`Rscript libraries/dsge_rbc.R`</span> or <span class="in">`python libraries/linearsolve_rbc.py`</span>; explained in <span class="co">[</span><span class="ot">Libraries in R and Python</span><span class="co">](libraries.qmd)</span> <span class="pp">|</span> R and <span class="in">`install.packages("dsge")`</span>, or Python and <span class="in">`pip install linearsolve`</span> <span class="pp">|</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Rebuild this website** <span class="pp">|</span> In RStudio: *Build &gt; Render Website*, or <span class="in">`quarto render`</span> in a terminal <span class="pp">|</span> Quarto (bundled with RStudio), plus the <span class="in">`knitr`</span> and <span class="in">`rmarkdown`</span> packages <span class="pp">|</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the checks** <span class="pp">|</span> <span class="in">`Rscript tests/run_checks.R`</span> from the repository folder <span class="pp">|</span> R <span class="pp">|</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Run the Dynare version** <span class="pp">|</span> See below <span class="pp">|</span> MATLAB or GNU Octave, plus Dynare <span class="pp">|</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="fu"># Change the model</span></span>
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/rbc.R"</span>)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>sol <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(<span class="fu">rbc_params</span>(<span class="st">"A"</span>, <span class="at">varphi =</span> <span class="fl">0.5</span>, <span class="at">rho =</span> <span class="fl">0.95</span>))</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>sol<span class="sc">$</span>H                                  <span class="co"># decision rules</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(<span class="fu">rbc_irf</span>(sol, <span class="at">shock =</span> <span class="fl">0.01</span>))   <span class="co"># impulse responses to a 1% shock</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="fu">rbc_moments</span>(sol)                       <span class="co"># unconditional moments</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="fu">rbc_hp_moments</span>(sol)                    <span class="co"># HP-filtered moments (simulated)</span></span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="in">`rbc_params("A", euler_factor = FALSE)`</span> drops the factor $\psi$ from the Euler equation, to see what that shortcut</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>changes. <span class="in">`rbc_irf(sol, shock = "sd")`</span> uses a one-standard-deviation shock, as Dynare does.</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>Every function takes its parameters from <span class="in">`rbc_params()`</span>. Start from calibration A or B and change any value by</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>name:</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/rbc.R"</span>)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>sol <span class="ot">&lt;-</span> <span class="fu">rbc_solve</span>(<span class="fu">rbc_params</span>(<span class="st">"A"</span>, <span class="at">varphi =</span> <span class="fl">0.5</span>, <span class="at">rho =</span> <span class="fl">0.95</span>))</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>sol<span class="sc">$</span>H                                  <span class="co"># decision rules</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_irf</span>(<span class="fu">rbc_irf</span>(sol, <span class="at">shock =</span> <span class="fl">0.01</span>))   <span class="co"># impulse responses to a 1% shock</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="fu">rbc_moments</span>(sol)                       <span class="co"># unconditional moments</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="fu">rbc_hp_moments</span>(sol)                    <span class="co"># HP-filtered moments (simulated)</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="fu"># Run the Dynare version (free, with Octave)</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>Dynare is free; MATLAB is not, but GNU Octave is a free substitute. On Windows, the Octave version has to match the</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>Dynare version exactly, so check the <span class="co">[</span><span class="ot">Dynare download page</span><span class="co">](https://www.dynare.org/download/)</span> first. Two pairs that</span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>match, according to Dynare's release notes and forum: **Dynare 6.4 with Octave 10.2**, and **Dynare 6.5 with Octave</span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>10.3.0**.</span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Install Octave, then Dynare.</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>In Octave, add Dynare to the path (the folder name depends on the version):</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>   <span class="in">```matlab</span></span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>   <span class="va">addpath</span> <span class="va">C</span><span class="op">:\</span><span class="va">dynare</span><span class="op">\</span><span class="fl">6.4</span><span class="op">\</span><span class="va">matlab</span></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>   ```</span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="fl">3</span>. <span class="va">Go</span> <span class="va">to</span> <span class="va">the</span> <span class="va">repository</span><span class="op">'</span><span class="va">s</span> `<span class="va">dynare</span>` <span class="va">folder</span> <span class="va">and</span> <span class="va">run</span> <span class="va">the</span> <span class="va">two</span> <span class="va">models</span><span class="op">:</span></span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>   ```<span class="va">matlab</span></span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>   <span class="va">cd</span> <span class="va">path</span><span class="op">\</span><span class="va">to</span><span class="op">\</span><span class="va">rbc</span><span class="op">-</span><span class="va">model</span><span class="op">-</span><span class="va">r</span><span class="op">\</span><span class="va">dynare</span></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>   <span class="va">dynare</span> <span class="va">rbc_linear</span></span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>   <span class="va">dynare</span> <span class="va">rbc_nonlinear</span></span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>   ```</span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a><span class="fl">4</span>. <span class="va">Each</span> <span class="va">run</span> <span class="va">prints</span> <span class="va">Dynare</span><span class="op">'</span><span class="va">s</span> <span class="va">decision</span> <span class="va">rules</span><span class="op">,</span> <span class="va">moments</span> <span class="va">and</span> <span class="va">impulse</span> <span class="va">responses</span><span class="op">,</span> <span class="va">and</span> <span class="va">writes</span> <span class="va">a</span> <span class="va">small</span> <span class="va">CSV</span> <span class="va">to</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>   `<span class="va">dynare</span><span class="op">/</span><span class="va">output</span><span class="op">/</span>`. <span class="va">Render</span> <span class="va">the</span> <span class="va">website</span> <span class="va">again</span> <span class="va">and</span> <span class="va">the</span> <span class="va">page</span> [<span class="va">R</span> <span class="va">vs</span> <span class="va">MATLAB</span><span class="op">/</span><span class="va">Dynare</span>](<span class="va">r</span><span class="op">-</span><span class="va">vs</span><span class="op">-</span><span class="va">dynare</span>.<span class="va">qmd</span>) <span class="va">compares</span> <span class="va">them</span> <span class="va">with</span> <span class="va">R</span>.</span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a><span class="va">If</span> <span class="va">Octave</span> <span class="va">freezes</span> <span class="kw">while</span> <span class="va">drawing</span> <span class="va">the</span> <span class="va">figures</span><span class="op">,</span> <span class="va">run</span> `<span class="va">graphics_toolkit</span>(<span class="ss">'gnuplot'</span>)` <span class="va">and</span> <span class="va">restart</span> <span class="va">Octave</span><span class="op">,</span> <span class="va">or</span> <span class="va">add</span> <span class="va">the</span> <span class="va">option</span></span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>`<span class="va">nograph</span>` <span class="va">to</span> `<span class="va">stoch_simul</span>`.</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="in">`rbc_params("A", euler_factor = FALSE)`</span> drops the factor $\psi$ from the Euler equation, to see what that shortcut</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>changes. <span class="in">`rbc_irf(sol, shock = "sd")`</span> uses a one-standard-deviation shock, as Dynare does.</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="fu"># Run the Dynare version (free, with Octave)</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>Dynare is free; MATLAB is not, but GNU Octave is a free substitute. On Windows, the Octave version has to match the</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>Dynare version exactly, so check the <span class="co">[</span><span class="ot">Dynare download page</span><span class="co">](https://www.dynare.org/download/)</span> first. Two pairs that</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>match, according to Dynare's release notes and forum: **Dynare 6.4 with Octave 10.2**, and **Dynare 6.5 with Octave</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>10.3.0**.</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Install Octave, then Dynare.</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>In Octave, add Dynare to the path (the folder name depends on the version):</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>   <span class="in">```matlab</span></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>   <span class="va">addpath</span> <span class="va">C</span><span class="op">:\</span><span class="va">dynare</span><span class="op">\</span><span class="fl">6.4</span><span class="op">\</span><span class="va">matlab</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>   ```</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="fl">3</span>. <span class="va">Go</span> <span class="va">to</span> <span class="va">the</span> <span class="va">repository</span><span class="op">'</span><span class="va">s</span> `<span class="va">dynare</span>` <span class="va">folder</span> <span class="va">and</span> <span class="va">run</span> <span class="va">the</span> <span class="va">two</span> <span class="va">models</span><span class="op">:</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>   ```<span class="va">matlab</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>   <span class="va">cd</span> <span class="va">path</span><span class="op">\</span><span class="va">to</span><span class="op">\</span><span class="va">rbc</span><span class="op">-</span><span class="va">model</span><span class="op">-</span><span class="va">r</span><span class="op">\</span><span class="va">dynare</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>   <span class="va">dynare</span> <span class="va">rbc_linear</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>   <span class="va">dynare</span> <span class="va">rbc_nonlinear</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>   ```</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a><span class="fl">4</span>. <span class="va">Each</span> <span class="va">run</span> <span class="va">prints</span> <span class="va">Dynare</span><span class="op">'</span><span class="va">s</span> <span class="va">decision</span> <span class="va">rules</span><span class="op">,</span> <span class="va">moments</span> <span class="va">and</span> <span class="va">impulse</span> <span class="va">responses</span><span class="op">,</span> <span class="va">and</span> <span class="va">writes</span> <span class="va">a</span> <span class="va">small</span> <span class="va">CSV</span> <span class="va">to</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>   `<span class="va">dynare</span><span class="op">/</span><span class="va">output</span><span class="op">/</span>`. <span class="va">Render</span> <span class="va">the</span> <span class="va">website</span> <span class="va">again</span> <span class="va">and</span> <span class="va">the</span> <span class="va">page</span> [<span class="va">R</span> <span class="va">vs</span> <span class="va">MATLAB</span><span class="op">/</span><span class="va">Dynare</span>](<span class="va">r</span><span class="op">-</span><span class="va">vs</span><span class="op">-</span><span class="va">dynare</span>.<span class="va">qmd</span>) <span class="va">compares</span> <span class="va">them</span> <span class="va">with</span> <span class="va">R</span>.</span>
 <span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">note</span>}</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">two</span> `.<span class="va">mod</span>` <span class="va">files</span> <span class="va">have</span> <span class="va">not</span> <span class="va">yet</span> <span class="va">been</span> <span class="va">run</span> <span class="va">in</span> <span class="va">Dynare</span> <span class="kw">for</span> <span class="va">this</span> <span class="va">version</span> <span class="va">of</span> <span class="va">the</span> <span class="va">repository</span>. <span class="va">The</span> <span class="va">R</span> <span class="va">results</span> <span class="va">are</span> <span class="va">checked</span></span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a><span class="va">against</span> <span class="va">a</span> <span class="va">second</span> <span class="va">method</span> <span class="va">and</span> <span class="va">an</span> <span class="va">independent</span> <span class="va">Python</span> <span class="va">solver</span><span class="op">,</span> <span class="va">but</span> <span class="va">the</span> <span class="va">Dynare</span> <span class="va">comparison</span> <span class="va">table</span> <span class="va">fills</span> <span class="va">in</span> <span class="va">only</span> <span class="va">once</span> <span class="va">the</span></span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a><span class="va">files</span> <span class="va">are</span> <span class="va">run</span>.</span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a><span class="va">If</span> <span class="va">Octave</span> <span class="va">freezes</span> <span class="kw">while</span> <span class="va">drawing</span> <span class="va">the</span> <span class="va">figures</span><span class="op">,</span> <span class="va">run</span> `<span class="va">graphics_toolkit</span>(<span class="ss">'gnuplot'</span>)` <span class="va">and</span> <span class="va">restart</span> <span class="va">Octave</span><span class="op">,</span> <span class="va">or</span> <span class="va">add</span> <span class="va">the</span> <span class="va">option</span></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>`<span class="va">nograph</span>` <span class="va">to</span> `<span class="va">stoch_simul</span>`.</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span> {.<span class="va">callout</span><span class="op">-</span><span class="va">note</span>}</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a><span class="va">The</span> <span class="va">two</span> `.<span class="va">mod</span>` <span class="va">files</span> <span class="va">have</span> <span class="va">not</span> <span class="va">yet</span> <span class="va">been</span> <span class="va">run</span> <span class="va">in</span> <span class="va">Dynare</span> <span class="kw">for</span> <span class="va">this</span> <span class="va">version</span> <span class="va">of</span> <span class="va">the</span> <span class="va">repository</span>. <span class="va">The</span> <span class="va">R</span> <span class="va">results</span> <span class="va">are</span> <span class="va">checked</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a><span class="va">against</span> <span class="va">a</span> <span class="va">second</span> <span class="va">method</span> <span class="va">and</span> <span class="va">an</span> <span class="va">independent</span> <span class="va">Python</span> <span class="va">solver</span><span class="op">,</span> <span class="va">but</span> <span class="va">the</span> <span class="va">Dynare</span> <span class="va">comparison</span> <span class="va">table</span> <span class="va">fills</span> <span class="va">in</span> <span class="va">only</span> <span class="va">once</span> <span class="va">the</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="va">files</span> <span class="va">are</span> <span class="va">run</span>.</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a><span class="op">:::</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

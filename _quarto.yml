@@ -3,6 +3,8 @@ project:
   output-dir: docs
   render:
     - index.qmd
+    - explore.qmd
+    - libraries.qmd
     - r-vs-dynare.qmd
     - run-it-yourself.qmd
 
@@ -17,6 +19,10 @@ website:
     left:
       - href: index.qmd
         text: The model and its solution
+      - href: explore.qmd
+        text: Explore with sliders
+      - href: libraries.qmd
+        text: Libraries in R and Python
       - href: r-vs-dynare.qmd
         text: R vs MATLAB/Dynare
       - href: run-it-yourself.qmd
