@@ -4,6 +4,7 @@ subtitle: "Log-linearization, the method of undetermined coefficients, impulse r
 author: "Miguel Arias Rodas"
 date: today
 date-format: long
+image: social-card.png
 ---
 
 ```{r setup}

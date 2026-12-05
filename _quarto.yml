@@ -7,12 +7,19 @@ project:
     - libraries.qmd
     - r-vs-dynare.qmd
     - run-it-yourself.qmd
+  resources:
+    - social-card.png
 
 website:
   title: "An RBC model, solved by hand in R"
   description: "A log-linear real business cycle model, solved with the method of undetermined coefficients in base R, checked against a second method and set side by side with Dynare."
   site-url: https://miguel-arias-sv.github.io/rbc-model-r/
   repo-url: https://github.com/miguel-arias-sv/rbc-model-r
+  image: social-card.png
+  image-alt: "Impulse responses of the RBC model to a technology shock"
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
   repo-actions: [source, issue]
   page-navigation: true
   navbar:
