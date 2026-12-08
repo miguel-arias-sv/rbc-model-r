@@ -39,11 +39,12 @@ website:
         href: https://github.com/miguel-arias-sv/rbc-model-r
         aria-label: GitHub repository
   page-footer:
-    left: "Miguel Arias Rodas"
+    left: "Built by **Miguel Arias Rodas**"
     right: "Code: MIT licence · Text and figures: CC BY 4.0"
 
 format:
   html:
+    css: site/style.css
     theme:
       light: cosmo
       dark: darkly
