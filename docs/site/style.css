@@ -13,3 +13,15 @@ body { padding-bottom: 3.2rem; }
   body { padding-bottom: 4.5rem; }
 }
 footer.footer .nav-footer-left, footer.footer .nav-footer-right { flex: 1 1 auto; max-width: none; }
+/* Pages without a table of contents put "View source / Report an issue" in the footer: keep it on one short line */
+footer.footer .nav-footer-center .toc-actions { margin: 0; padding: 0; }
+footer.footer .nav-footer-center .toc-actions ul { display: flex; justify-content: center; gap: 1rem; margin: 0; padding: 0; }
+footer.footer .nav-footer-center .toc-actions li { margin: 0; padding: 0; }
+footer.footer .nav-footer-center .toc-actions a { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0; }
+footer.footer .nav-footer-center .toc-actions i.empty { display: none; }
+/* Phones: drop Quarto's extra footer spacing and the source/issue links (the GitHub icon in the menu has them) */
+@media (max-width: 767px) {
+  footer.footer .nav-footer { align-items: center; }
+  footer.footer .nav-footer > div { margin: 0 !important; min-height: 0 !important; }
+  footer.footer .nav-footer-center { display: none !important; }
+}
